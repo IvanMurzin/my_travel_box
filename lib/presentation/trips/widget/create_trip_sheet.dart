@@ -15,7 +15,6 @@ class CreateTripSheet extends StatefulWidget {
   static Future<CreateTripInput?> show(BuildContext context) {
     return showModalBottomSheet<CreateTripInput>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) {
         return const CreateTripSheet();
@@ -58,7 +57,7 @@ class _CreateTripSheetState extends State<CreateTripSheet> {
     return BlocBuilder<MetaCubit, MetaState>(
       builder: (context, metaState) {
         return DSBottomSheet(
-          title: 'Создать путешествие',
+          title: 'Новое путешествие',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

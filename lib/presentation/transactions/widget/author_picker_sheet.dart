@@ -34,7 +34,6 @@ class AuthorPickerSheet extends StatelessWidget {
   }) {
     return showModalBottomSheet<TxAuthorSelection>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) {
         return AuthorPickerSheet(

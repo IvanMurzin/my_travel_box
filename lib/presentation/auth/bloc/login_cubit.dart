@@ -125,11 +125,11 @@ class LoginCubit extends Cubit<LoginState> {
 
   String? _validateEmail(String value) {
     if (value.isEmpty) {
-      return 'Email is required';
+      return 'Введите email';
     }
 
     if (!_emailRegex.hasMatch(value)) {
-      return 'Enter a valid email';
+      return 'Введите корректный email';
     }
 
     return null;
@@ -137,11 +137,11 @@ class LoginCubit extends Cubit<LoginState> {
 
   String? _validatePassword(String value) {
     if (value.isEmpty) {
-      return 'Password is required';
+      return 'Введите пароль';
     }
 
     if (value.length < 6) {
-      return 'Password must be at least 6 characters';
+      return 'Минимум 6 символов';
     }
 
     return null;

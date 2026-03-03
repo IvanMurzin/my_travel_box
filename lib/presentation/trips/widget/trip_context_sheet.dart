@@ -20,7 +20,6 @@ class TripContextSheet extends StatelessWidget {
   }) {
     return showModalBottomSheet<TripContextAction>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) {
         return TripContextSheet(isArchived: isArchived, isActive: isActive);

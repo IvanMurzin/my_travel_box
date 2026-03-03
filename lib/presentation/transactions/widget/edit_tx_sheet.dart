@@ -38,7 +38,6 @@ class EditTxSheet extends StatefulWidget {
   }) {
     return showModalBottomSheet<UpdateTxInput>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) {
         return EditTxSheet(
@@ -103,7 +102,7 @@ class _EditTxSheetState extends State<EditTxSheet> {
     final tokens = DSTokens.of(context);
 
     return DSBottomSheet(
-      title: 'Редактировать транзакцию',
+      title: 'Редактировать',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

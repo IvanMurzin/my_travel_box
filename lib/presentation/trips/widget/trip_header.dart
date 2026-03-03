@@ -17,11 +17,15 @@ class TripHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Всего потрачено', style: tokens.typography.caption),
+          Text('Потрачено', style: tokens.typography.caption),
           SizedBox(height: tokens.spacing.xs),
-          Text(
-            '${trip.totalSpent.value} ${trip.totalCurrencyCode}',
-            style: tokens.typography.h1,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(trip.totalSpent.value, style: tokens.typography.display),
+              SizedBox(width: tokens.spacing.s),
+              Text(trip.totalCurrencyCode, style: tokens.typography.h2),
+            ],
           ),
           SizedBox(height: tokens.spacing.s),
           Text(_datesLabel, style: tokens.typography.bodyMuted),

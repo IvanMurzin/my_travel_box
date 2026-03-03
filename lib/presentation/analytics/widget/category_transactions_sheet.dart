@@ -29,7 +29,6 @@ class CategoryTransactionsSheet extends StatelessWidget {
   }) {
     return showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) {
         return BlocProvider(

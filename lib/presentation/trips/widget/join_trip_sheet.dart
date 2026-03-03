@@ -7,7 +7,6 @@ class JoinTripSheet extends StatefulWidget {
   static Future<String?> show(BuildContext context) {
     return showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) {
         return const JoinTripSheet();
@@ -40,13 +39,13 @@ class _JoinTripSheetState extends State<JoinTripSheet> {
     final tokens = DSTokens.of(context);
 
     return DSBottomSheet(
-      title: 'Присоединиться по коду',
+      title: 'Присоединиться',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DSTextField(
             controller: _codeController,
-            hintText: 'Введите код',
+            hintText: 'Код приглашения',
             errorText: _error,
             onChanged: (_) {
               if (_error != null) {
@@ -67,7 +66,7 @@ class _JoinTripSheetState extends State<JoinTripSheet> {
     final code = _codeController.text.trim().toUpperCase();
     if (code.length < 6 || code.length > 12) {
       setState(() {
-        _error = 'Код должен быть 6-12 символов';
+        _error = 'Неверный код';
       });
       return;
     }

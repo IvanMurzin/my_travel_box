@@ -6,6 +6,19 @@ class EditNameSheet extends StatefulWidget {
 
   final String initialName;
 
+  static Future<String?> show(
+    BuildContext context, {
+    required String initialName,
+  }) {
+    return showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) {
+        return EditNameSheet(initialName: initialName);
+      },
+    );
+  }
+
   @override
   State<EditNameSheet> createState() => _EditNameSheetState();
 }
@@ -31,14 +44,14 @@ class _EditNameSheetState extends State<EditNameSheet> {
 
     if (value.isEmpty) {
       setState(() {
-        _errorText = 'Name is required';
+        _errorText = 'Введите имя';
       });
       return;
     }
 
     if (value.length > 64) {
       setState(() {
-        _errorText = 'Name must be 64 characters or less';
+        _errorText = 'Максимум 64 символа';
       });
       return;
     }
@@ -51,13 +64,13 @@ class _EditNameSheetState extends State<EditNameSheet> {
     final tokens = DSTokens.of(context);
 
     return DSBottomSheet(
-      title: 'Edit name',
+      title: 'Изменить имя',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           DSTextField(
             controller: _nameController,
-            hintText: 'Name',
+            hintText: 'Имя',
             errorText: _errorText,
             textInputAction: TextInputAction.done,
             onChanged: (_) {
@@ -70,7 +83,7 @@ class _EditNameSheetState extends State<EditNameSheet> {
             onSubmitted: (_) => _submit(),
           ),
           SizedBox(height: tokens.spacing.l),
-          DSButton(label: 'Save', onPressed: _submit),
+          DSButton(label: 'Сохранить', onPressed: _submit),
         ],
       ),
     );

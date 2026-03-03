@@ -13,8 +13,8 @@ class AnalyticsEmptyState extends StatelessWidget {
         width: 360,
         child: DSEmptyState(
           icon: Icons.analytics_outlined,
-          title: 'Нет данных для аналитики',
-          description: 'Добавьте транзакции или измените период.',
+          title: 'Пока нет данных',
+          description: 'Добавьте транзакции, чтобы увидеть аналитику.',
           primaryButtonLabel: 'Обновить',
           onPrimaryPressed: onReload,
         ),

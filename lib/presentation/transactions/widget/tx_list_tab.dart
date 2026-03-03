@@ -16,10 +16,16 @@ import 'package:my_travel_box/presentation/transactions/widget/tx_list_item.dart
 import 'package:my_travel_box/presentation/transactions/widget/tx_month_section.dart';
 
 class TxListTab extends StatefulWidget {
-  const TxListTab({super.key, required this.tripId, required this.members});
+  const TxListTab({
+    super.key,
+    required this.tripId,
+    required this.members,
+    required this.onAddTransaction,
+  });
 
   final String tripId;
   final List<TripMemberEntity> members;
+  final VoidCallback onAddTransaction;
 
   @override
   State<TxListTab> createState() => _TxListTabState();
@@ -53,12 +59,10 @@ class _TxListTabState extends State<TxListTab> {
               width: 360,
               child: DSEmptyState(
                 icon: Icons.receipt_long_outlined,
-                title: 'Транзакций пока нет',
-                description: 'Добавьте первую транзакцию',
-                primaryButtonLabel: 'Обновить',
-                onPrimaryPressed: () {
-                  context.read<TxListCubit>().reload();
-                },
+                title: 'Добавьте первую транзакцию',
+                description: 'Расходы появятся здесь после добавления.',
+                primaryButtonLabel: 'Добавить транзакцию',
+                onPrimaryPressed: widget.onAddTransaction,
               ),
             ),
           ),

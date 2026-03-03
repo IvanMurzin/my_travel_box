@@ -40,7 +40,6 @@ class AddTxSheet extends StatefulWidget {
   }) {
     return showModalBottomSheet<CreateTxInput>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) {
         return AddTxSheet(
@@ -99,7 +98,7 @@ class _AddTxSheetState extends State<AddTxSheet> {
     final tokens = DSTokens.of(context);
 
     return DSBottomSheet(
-      title: 'Добавить транзакцию',
+      title: 'Новая транзакция',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

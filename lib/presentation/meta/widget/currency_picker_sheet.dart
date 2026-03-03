@@ -19,7 +19,6 @@ class CurrencyPickerSheet extends StatefulWidget {
   }) {
     return showModalBottomSheet<CurrencyEntity>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) {
         return CurrencyPickerSheet(
@@ -55,10 +54,10 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
     final items = _buildFilteredCurrencies(widget.currencies, _query);
 
     return DSBottomSheet(
-      title: 'Select currency',
+      title: 'Валюта',
       search: DSTextField(
         controller: _searchController,
-        hintText: 'Search by code or name',
+        hintText: 'Поиск по коду или названию',
         variant: DSTextFieldVariant.search,
         onChanged: (value) {
           setState(() {
@@ -123,9 +122,9 @@ class _CurrencyPickerList extends StatelessWidget {
     if (currencies.isEmpty) {
       return DSEmptyState(
         icon: Icons.search_off,
-        title: 'No currencies found',
-        description: 'Try another search query.',
-        primaryButtonLabel: 'Close',
+        title: 'Ничего не найдено',
+        description: 'Попробуйте изменить запрос.',
+        primaryButtonLabel: 'Закрыть',
         onPrimaryPressed: () {
           Navigator.of(context).pop();
         },

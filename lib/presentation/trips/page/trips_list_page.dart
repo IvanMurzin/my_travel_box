@@ -43,11 +43,25 @@ class _TripsListView extends StatelessWidget {
           },
           listener: (context, state) {
             if (state.actionErrorMessage != null) {
-              DSSnackbar.show(
-                context,
-                message: state.actionErrorMessage!,
-                tone: DSSnackbarTone.error,
-              );
+              final message = state.actionErrorMessage!;
+              if (_isAlreadyParticipantMessage(message)) {
+                DSDialog.show<void>(
+                  context,
+                  title: 'Вы уже участник',
+                  description: message,
+                  confirmText: 'Открыть',
+                  cancelText: 'Закрыть',
+                  onConfirm: () {
+                    context.go(AppRoutes.trips);
+                  },
+                );
+              } else {
+                DSSnackbar.show(
+                  context,
+                  message: message,
+                  tone: DSSnackbarTone.error,
+                );
+              }
               context.read<TripsListCubit>().clearActionFeedback();
             }
             if (state.actionSuccessMessage != null) {
@@ -62,7 +76,7 @@ class _TripsListView extends StatelessWidget {
           title: 'Мои путешествия',
           actions: [
             DSIconButton(
-              icon: Icons.group_add_outlined,
+              icon: Icons.confirmation_number_outlined,
               variant: DSIconButtonVariant.ghost,
               onPressed: () {
                 _handleJoin(context);
@@ -121,7 +135,7 @@ class _TripsListView extends StatelessWidget {
                               title: 'Путешествий пока нет',
                               description:
                                   'Создайте поездку или присоединитесь по коду.',
-                              primaryButtonLabel: 'Создать',
+                              primaryButtonLabel: 'Создать путешествие',
                               onPrimaryPressed: () {
                                 _handleCreate(context);
                               },
@@ -172,6 +186,13 @@ class _TripsListView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  bool _isAlreadyParticipantMessage(String message) {
+    final normalized = message.toLowerCase();
+    return normalized.contains('уже участник') ||
+        normalized.contains('already member') ||
+        normalized.contains('already joined');
   }
 
   Future<void> _handleCreate(BuildContext context) async {

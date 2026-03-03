@@ -58,7 +58,7 @@ class _TripInviteView extends StatelessWidget {
           final trip = state.trip;
 
           return DSScaffold(
-            appBar: const DSAppBar(title: 'Invite & Members'),
+            appBar: const DSAppBar(title: 'Участники'),
             body: switch (state.status) {
               TripStatus.loading => const Center(child: DSLoading()),
               TripStatus.error => Center(
@@ -119,7 +119,12 @@ class _TripInviteView extends StatelessWidget {
                             SizedBox(height: tokens.spacing.l),
                             Text('Участники', style: tokens.typography.h2),
                             SizedBox(height: tokens.spacing.s),
-                            _TripMembersList(state: state),
+                            _TripMembersList(
+                              state: state,
+                              onRetry: () {
+                                context.read<TripCubit>().loadMembers(tripId);
+                              },
+                            ),
                             SizedBox(height: tokens.spacing.l),
                             DSButton(
                               label: 'Покинуть путешествие',
@@ -156,9 +161,10 @@ class _TripInviteView extends StatelessWidget {
 }
 
 class _TripMembersList extends StatelessWidget {
-  const _TripMembersList({required this.state});
+  const _TripMembersList({required this.state, required this.onRetry});
 
   final TripState state;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -167,14 +173,22 @@ class _TripMembersList extends StatelessWidget {
     return switch (state.membersStatus) {
       TripMembersStatus.initial ||
       TripMembersStatus.loading => const Center(child: DSLoading()),
-      TripMembersStatus.error => DSCard(
-        child: Text(
-          state.membersErrorMessage ?? 'Не удалось загрузить участников',
-        ),
+      TripMembersStatus.error => DSEmptyState(
+        icon: Icons.sync_problem_outlined,
+        title: 'Не удалось загрузить участников',
+        description: state.membersErrorMessage ?? 'Попробуйте снова',
+        primaryButtonLabel: 'Повторить',
+        onPrimaryPressed: onRetry,
       ),
       TripMembersStatus.success =>
         state.members.isEmpty
-            ? DSCard(child: const Text('Участники не найдены'))
+            ? DSEmptyState(
+                icon: Icons.group_outlined,
+                title: 'Участников пока нет',
+                description: 'Пригласите участников по коду.',
+                primaryButtonLabel: 'Обновить',
+                onPrimaryPressed: onRetry,
+              )
             : DSCard(
                 child: Column(
                   children: [

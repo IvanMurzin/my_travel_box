@@ -19,7 +19,6 @@ class CategoryPickerSheet extends StatefulWidget {
   }) {
     return showModalBottomSheet<CategoryEntity>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) {
         return CategoryPickerSheet(
@@ -55,10 +54,10 @@ class _CategoryPickerSheetState extends State<CategoryPickerSheet> {
     final items = _buildFilteredCategories(widget.categories, _query);
 
     return DSBottomSheet(
-      title: 'Select category',
+      title: 'Категория',
       search: DSTextField(
         controller: _searchController,
-        hintText: 'Search category',
+        hintText: 'Поиск категории',
         variant: DSTextFieldVariant.search,
         onChanged: (value) {
           setState(() {
@@ -119,9 +118,9 @@ class _CategoryPickerList extends StatelessWidget {
     if (categories.isEmpty) {
       return DSEmptyState(
         icon: Icons.search_off,
-        title: 'No categories found',
-        description: 'Try another search query.',
-        primaryButtonLabel: 'Close',
+        title: 'Ничего не найдено',
+        description: 'Попробуйте изменить запрос.',
+        primaryButtonLabel: 'Закрыть',
         onPrimaryPressed: () {
           Navigator.of(context).pop();
         },
@@ -138,7 +137,7 @@ class _CategoryPickerList extends StatelessWidget {
         return DSCard(
           child: DSListItem(
             title: item.title,
-            subtitle: 'Sort: ${item.sortOrder}',
+            subtitle: 'Порядок: ${item.sortOrder}',
             trailing: selected
                 ? Icon(Icons.check, color: tokens.colors.accentA)
                 : null,

@@ -14,7 +14,7 @@ class TripTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DSTabBar(
-      tabs: const ['Transactions', 'Analytics'],
+      tabs: const ['Транзакции', 'Аналитика'],
       currentIndex: currentIndex,
       onTap: onChanged,
     );

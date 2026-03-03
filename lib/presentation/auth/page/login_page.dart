@@ -83,7 +83,7 @@ class _LoginPageState extends State<LoginPage> {
           ),
         ],
         child: DSScaffold(
-          appBar: const DSAppBar(title: 'Login'),
+          appBar: const DSAppBar(title: 'Вход'),
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
@@ -95,12 +95,7 @@ class _LoginPageState extends State<LoginPage> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text('Welcome back', style: tokens.typography.h1),
-                          SizedBox(height: tokens.spacing.s),
-                          Text(
-                            'Sign in with email or social providers',
-                            style: tokens.typography.bodyMuted,
-                          ),
+                          Text('Вход в аккаунт', style: tokens.typography.h1),
                           SizedBox(height: tokens.spacing.l),
                           DSTextField(
                             controller: _emailController,
@@ -115,7 +110,7 @@ class _LoginPageState extends State<LoginPage> {
                           SizedBox(height: tokens.spacing.s),
                           DSTextField(
                             controller: _passwordController,
-                            hintText: 'Password',
+                            hintText: 'Пароль',
                             errorText: state.passwordError,
                             obscureText: true,
                             textInputAction: TextInputAction.done,
@@ -128,7 +123,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                           SizedBox(height: tokens.spacing.l),
                           DSButton(
-                            label: 'Sign in',
+                            label: 'Войти',
                             isLoading: state.isLoading,
                             onPressed: state.isLoading
                                 ? null
@@ -138,7 +133,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                           SizedBox(height: tokens.spacing.s),
                           DSButton(
-                            label: 'Continue with Google',
+                            label: 'Google',
                             variant: DSButtonVariant.secondary,
                             onPressed: state.isLoading
                                 ? null
@@ -148,7 +143,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                           SizedBox(height: tokens.spacing.s),
                           DSButton(
-                            label: 'Continue with Apple',
+                            label: 'Apple',
                             variant: DSButtonVariant.ghost,
                             onPressed: state.isLoading
                                 ? null
@@ -158,7 +153,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                           SizedBox(height: tokens.spacing.m),
                           DSButton(
-                            label: 'No account? Create one',
+                            label: 'Нет аккаунта? Создать',
                             variant: DSButtonVariant.ghost,
                             onPressed: state.isLoading
                                 ? null

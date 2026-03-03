@@ -51,7 +51,7 @@ class TripCubit extends Cubit<TripState> {
           emit(
             state.copyWith(
               status: TripStatus.error,
-              errorMessage: 'Trip not found',
+              errorMessage: 'Путешествие не найдено',
               trip: null,
             ),
           );
@@ -134,7 +134,7 @@ class TripCubit extends Cubit<TripState> {
             isSubmitting: false,
             trip: trip,
             status: TripStatus.success,
-            actionSuccessMessage: 'Trip updated',
+            actionSuccessMessage: 'Путешествие сохранено',
           ),
         );
         return true;
@@ -197,7 +197,7 @@ class TripCubit extends Cubit<TripState> {
         emit(
           state.copyWith(
             isSubmitting: false,
-            actionSuccessMessage: 'You left the trip',
+            actionSuccessMessage: 'Вы покинули путешествие',
           ),
         );
         return true;

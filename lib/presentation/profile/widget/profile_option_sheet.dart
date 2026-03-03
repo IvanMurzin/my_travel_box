@@ -25,6 +25,25 @@ class ProfileOptionSheet extends StatelessWidget {
   final List<ProfileOptionItem> options;
   final String selectedValue;
 
+  static Future<String?> show(
+    BuildContext context, {
+    required String title,
+    required List<ProfileOptionItem> options,
+    required String selectedValue,
+  }) {
+    return showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) {
+        return ProfileOptionSheet(
+          title: title,
+          options: options,
+          selectedValue: selectedValue,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);

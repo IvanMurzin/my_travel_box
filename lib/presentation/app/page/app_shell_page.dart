@@ -38,12 +38,12 @@ class _AppShellPageState extends State<AppShellPage> {
         body: widget.navigationShell,
         bottomNavigationBar: DSBottomNav(
           items: const [
-            DSBottomNavItem(icon: Icons.luggage_outlined, label: 'Trips'),
+            DSBottomNavItem(icon: Icons.luggage_outlined, label: 'Поездки'),
             DSBottomNavItem(
               icon: Icons.wallet_travel_outlined,
-              label: 'Current',
+              label: 'Текущее',
             ),
-            DSBottomNavItem(icon: Icons.person_outline, label: 'Profile'),
+            DSBottomNavItem(icon: Icons.person_outline, label: 'Профиль'),
           ],
           currentIndex: widget.navigationShell.currentIndex,
           onTap: (index) {

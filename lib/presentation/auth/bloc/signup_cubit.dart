@@ -140,11 +140,11 @@ class SignupCubit extends Cubit<SignupState> {
 
   String? _validateName(String value) {
     if (value.isEmpty) {
-      return 'Name is required';
+      return 'Введите имя';
     }
 
     if (value.length > 64) {
-      return 'Name must be 64 characters or less';
+      return 'Максимум 64 символа';
     }
 
     return null;
@@ -152,11 +152,11 @@ class SignupCubit extends Cubit<SignupState> {
 
   String? _validateEmail(String value) {
     if (value.isEmpty) {
-      return 'Email is required';
+      return 'Введите email';
     }
 
     if (!_emailRegex.hasMatch(value)) {
-      return 'Enter a valid email';
+      return 'Введите корректный email';
     }
 
     return null;
@@ -164,11 +164,11 @@ class SignupCubit extends Cubit<SignupState> {
 
   String? _validatePassword(String value) {
     if (value.isEmpty) {
-      return 'Password is required';
+      return 'Введите пароль';
     }
 
     if (value.length < 6) {
-      return 'Password must be at least 6 characters';
+      return 'Минимум 6 символов';
     }
 
     return null;

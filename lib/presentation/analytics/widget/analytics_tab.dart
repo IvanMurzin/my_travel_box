@@ -165,7 +165,7 @@ class _AnalyticsSummaryList extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Total', style: tokens.typography.caption),
+                  Text('Потрачено', style: tokens.typography.caption),
                   SizedBox(height: tokens.spacing.s),
                   Text(
                     '${summary.totalSpent.value} ${summary.currencyCode}',

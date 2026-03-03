@@ -105,7 +105,7 @@ class TripsListCubit extends Cubit<TripsListState> {
         emit(
           state.copyWith(
             isMutating: false,
-            actionSuccessMessage: 'Trip created',
+            actionSuccessMessage: 'Путешествие создано',
             actionErrorMessage: null,
           ),
         );
@@ -143,7 +143,7 @@ class TripsListCubit extends Cubit<TripsListState> {
         emit(
           state.copyWith(
             isMutating: false,
-            actionSuccessMessage: 'Trip joined',
+            actionSuccessMessage: 'Вы присоединились к путешествию',
             actionErrorMessage: null,
           ),
         );
@@ -163,7 +163,7 @@ class TripsListCubit extends Cubit<TripsListState> {
   Future<bool> setActive(String tripId) async {
     return _runVoidMutation(
       run: () => _tripsRepository.setActive(tripId: tripId),
-      successMessage: 'Active trip updated',
+      successMessage: 'Активное путешествие обновлено',
     );
   }
 
@@ -176,14 +176,14 @@ class TripsListCubit extends Cubit<TripsListState> {
         tripId: tripId,
         isArchived: isArchived,
       ),
-      successMessage: isArchived ? 'Trip archived' : 'Trip restored',
+      successMessage: isArchived ? 'Путешествие архивировано' : 'Архив снят',
     );
   }
 
   Future<bool> delete(String tripId) async {
     return _runVoidMutation(
       run: () => _tripsRepository.delete(tripId: tripId),
-      successMessage: 'Trip deleted',
+      successMessage: 'Путешествие удалено',
     );
   }
 

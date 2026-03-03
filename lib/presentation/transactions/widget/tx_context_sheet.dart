@@ -9,7 +9,6 @@ class TxContextSheet extends StatelessWidget {
   static Future<TxContextAction?> show(BuildContext context) {
     return showModalBottomSheet<TxContextAction>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) {
         return const TxContextSheet();

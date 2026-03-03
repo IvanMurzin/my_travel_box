@@ -8,7 +8,6 @@ import 'package:my_travel_box/core/types/app_theme_mode.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
 import 'package:my_travel_box/domain/profile/entity/profile_entity.dart';
 import 'package:my_travel_box/domain/profile/repository/i_profile_repository.dart';
-import 'package:my_travel_box/domain/trips/entity/trip_entity.dart';
 import 'package:my_travel_box/domain/trips/repository/i_trips_repository.dart';
 import 'package:my_travel_box/presentation/auth/bloc/auth_cubit.dart';
 import 'package:my_travel_box/presentation/auth/bloc/auth_state.dart';
@@ -20,7 +19,6 @@ import 'package:my_travel_box/presentation/profile/bloc/profile_update_cubit.dar
 import 'package:my_travel_box/presentation/profile/bloc/profile_update_state.dart';
 import 'package:my_travel_box/presentation/profile/widget/edit_name_sheet.dart';
 import 'package:my_travel_box/presentation/profile/widget/profile_option_sheet.dart';
-import 'package:my_travel_box/presentation/trips/widget/create_trip_sheet.dart';
 import 'package:my_travel_box/presentation/trips/widget/join_trip_sheet.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -48,7 +46,7 @@ class ProfilePage extends StatelessWidget {
                     tone: DSSnackbarTone.error,
                   );
                 case ProfileUpdateSuccess():
-                  DSSnackbar.show(context, message: 'Profile updated');
+                  DSSnackbar.show(context, message: 'Профиль обновлен');
                 default:
                   break;
               }
@@ -67,7 +65,7 @@ class ProfilePage extends StatelessWidget {
           ),
         ],
         child: DSScaffold(
-          appBar: const DSAppBar(title: 'Profile'),
+          appBar: const DSAppBar(title: 'Профиль'),
           body: BlocBuilder<AuthCubit, AuthState>(
             builder: (context, authState) {
               return authState.when(
@@ -94,7 +92,7 @@ class ProfilePage extends StatelessWidget {
                                 children: [
                                   DSListItem(
                                     title: profile.name,
-                                    subtitle: 'Name',
+                                    subtitle: 'Имя',
                                     trailing: Icon(
                                       Icons.edit_outlined,
                                       color: tokens.colors.textSecondary,
@@ -122,8 +120,8 @@ class ProfilePage extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   DSSelectField(
-                                    label: 'Theme',
-                                    hintText: 'Select theme',
+                                    label: 'Тема',
+                                    hintText: 'Выберите тему',
                                     value: _themeLabel(state.themeMode),
                                     onTap: isBusy
                                         ? null
@@ -136,8 +134,8 @@ class ProfilePage extends StatelessWidget {
                                   ),
                                   SizedBox(height: tokens.spacing.s),
                                   DSSelectField(
-                                    label: 'Language',
-                                    hintText: 'Select language',
+                                    label: 'Язык',
+                                    hintText: 'Выберите язык',
                                     value: _localeLabel(state.localeCode),
                                     onTap: isBusy
                                         ? null
@@ -157,17 +155,7 @@ class ProfilePage extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   DSButton(
-                                    label: 'Create trip',
-                                    onPressed: isBusy
-                                        ? null
-                                        : () {
-                                            _createTripFromProfile(context);
-                                          },
-                                  ),
-                                  SizedBox(height: tokens.spacing.s),
-                                  DSButton(
-                                    label: 'Join by code',
-                                    variant: DSButtonVariant.secondary,
+                                    label: 'Присоединиться по коду',
                                     onPressed: isBusy
                                         ? null
                                         : () {
@@ -179,7 +167,7 @@ class ProfilePage extends StatelessWidget {
                             ),
                             SizedBox(height: tokens.spacing.l),
                             DSButton(
-                              label: 'Log out',
+                              label: 'Выйти',
                               variant: DSButtonVariant.secondary,
                               onPressed: isBusy
                                   ? null
@@ -189,7 +177,7 @@ class ProfilePage extends StatelessWidget {
                             ),
                             SizedBox(height: tokens.spacing.s),
                             DSButton(
-                              label: 'Delete account',
+                              label: 'Удалить аккаунт',
                               variant: DSButtonVariant.destructive,
                               isLoading: isDeleting,
                               onPressed: isBusy
@@ -197,11 +185,11 @@ class ProfilePage extends StatelessWidget {
                                   : () {
                                       DSDialog.show<void>(
                                         context,
-                                        title: 'Delete account?',
+                                        title: 'Удалить аккаунт?',
                                         description:
-                                            'Your profile will be marked as deleted and access will be removed.',
-                                        confirmText: 'Delete',
-                                        cancelText: 'Cancel',
+                                            'Профиль будет удален без возможности восстановления.',
+                                        confirmText: 'Удалить',
+                                        cancelText: 'Отмена',
                                         destructive: true,
                                         onConfirm: () {
                                           context
@@ -229,13 +217,9 @@ class ProfilePage extends StatelessWidget {
     BuildContext context,
     ProfileEntity profile,
   ) async {
-    final nextName = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (_) {
-        return EditNameSheet(initialName: profile.name);
-      },
+    final nextName = await EditNameSheet.show(
+      context,
+      initialName: profile.name,
     );
 
     if (!context.mounted || nextName == null) {
@@ -254,21 +238,15 @@ class ProfilePage extends StatelessWidget {
     BuildContext context,
     AppThemeMode selectedMode,
   ) async {
-    final selectedValue = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (_) {
-        return ProfileOptionSheet(
-          title: 'Theme',
-          selectedValue: selectedMode.value,
-          options: const [
-            ProfileOptionItem(label: 'System default', value: 'system'),
-            ProfileOptionItem(label: 'Light', value: 'light'),
-            ProfileOptionItem(label: 'Dark', value: 'dark'),
-          ],
-        );
-      },
+    final selectedValue = await ProfileOptionSheet.show(
+      context,
+      title: 'Тема',
+      selectedValue: selectedMode.value,
+      options: const [
+        ProfileOptionItem(label: 'Системная', value: 'system'),
+        ProfileOptionItem(label: 'Светлая', value: 'light'),
+        ProfileOptionItem(label: 'Темная', value: 'dark'),
+      ],
     );
 
     if (!context.mounted || selectedValue == null) {
@@ -284,21 +262,15 @@ class ProfilePage extends StatelessWidget {
   }
 
   Future<void> _openLocale(BuildContext context, String selectedLocale) async {
-    final selectedValue = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (_) {
-        return ProfileOptionSheet(
-          title: 'Language',
-          selectedValue: selectedLocale,
-          options: const [
-            ProfileOptionItem(label: 'System default', value: 'system'),
-            ProfileOptionItem(label: 'English', value: 'en'),
-            ProfileOptionItem(label: 'Russian', value: 'ru'),
-          ],
-        );
-      },
+    final selectedValue = await ProfileOptionSheet.show(
+      context,
+      title: 'Язык',
+      selectedValue: selectedLocale,
+      options: const [
+        ProfileOptionItem(label: 'Системный', value: 'system'),
+        ProfileOptionItem(label: 'English', value: 'en'),
+        ProfileOptionItem(label: 'Русский', value: 'ru'),
+      ],
     );
 
     if (!context.mounted || selectedValue == null) {
@@ -310,9 +282,9 @@ class ProfilePage extends StatelessWidget {
 
   String _themeLabel(AppThemeMode mode) {
     return switch (mode) {
-      AppThemeMode.system => 'System default',
-      AppThemeMode.light => 'Light',
-      AppThemeMode.dark => 'Dark',
+      AppThemeMode.system => 'Системная',
+      AppThemeMode.light => 'Светлая',
+      AppThemeMode.dark => 'Темная',
     };
   }
 
@@ -320,37 +292,11 @@ class ProfilePage extends StatelessWidget {
     final normalized = localeCode.toLowerCase();
 
     return switch (normalized) {
-      'system' => 'System default',
+      'system' => 'Системный',
       'en' => 'English',
-      'ru' => 'Russian',
+      'ru' => 'Русский',
       _ => normalized,
     };
-  }
-
-  Future<void> _createTripFromProfile(BuildContext context) async {
-    final input = await CreateTripSheet.show(context);
-    if (!context.mounted || input == null) {
-      return;
-    }
-
-    final result = await getIt<ITripsRepository>().create(input);
-    switch (result) {
-      case Success<TripEntity>(value: final trip):
-        await _syncAuthProfile();
-        if (!context.mounted) {
-          return;
-        }
-        context.push(AppRoutes.tripPath(trip.id));
-      case FailureResult<TripEntity>(failure: final failure):
-        if (!context.mounted) {
-          return;
-        }
-        DSSnackbar.show(
-          context,
-          message: failure.message,
-          tone: DSSnackbarTone.error,
-        );
-    }
   }
 
   Future<void> _joinTripFromProfile(BuildContext context) async {
@@ -361,22 +307,42 @@ class ProfilePage extends StatelessWidget {
 
     final result = await getIt<ITripsRepository>().joinByCode(code: code);
     switch (result) {
-      case Success<TripEntity>(value: final trip):
+      case Success(value: final trip):
         await _syncAuthProfile();
         if (!context.mounted) {
           return;
         }
         context.push(AppRoutes.tripPath(trip.id));
-      case FailureResult<TripEntity>(failure: final failure):
+      case FailureResult(failure: final failure):
         if (!context.mounted) {
           return;
         }
-        DSSnackbar.show(
-          context,
-          message: failure.message,
-          tone: DSSnackbarTone.error,
-        );
+        if (_isAlreadyParticipantMessage(failure.message)) {
+          DSDialog.show<void>(
+            context,
+            title: 'Вы уже участник',
+            description: failure.message,
+            confirmText: 'Открыть',
+            cancelText: 'Закрыть',
+            onConfirm: () {
+              context.go(AppRoutes.trips);
+            },
+          );
+        } else {
+          DSSnackbar.show(
+            context,
+            message: failure.message,
+            tone: DSSnackbarTone.error,
+          );
+        }
     }
+  }
+
+  bool _isAlreadyParticipantMessage(String message) {
+    final normalized = message.toLowerCase();
+    return normalized.contains('уже участник') ||
+        normalized.contains('already member') ||
+        normalized.contains('already joined');
   }
 
   Future<void> _syncAuthProfile() async {

@@ -36,25 +36,39 @@ class _CurrentView extends StatelessWidget {
           return;
         }
 
-        DSSnackbar.show(
-          context,
-          message: state.actionErrorMessage!,
-          tone: DSSnackbarTone.error,
-        );
+        final message = state.actionErrorMessage!;
+        if (_isAlreadyParticipantMessage(message)) {
+          DSDialog.show<void>(
+            context,
+            title: 'Вы уже участник',
+            description: message,
+            confirmText: 'Открыть',
+            cancelText: 'Закрыть',
+            onConfirm: () {
+              context.go(AppRoutes.trips);
+            },
+          );
+        } else {
+          DSSnackbar.show(
+            context,
+            message: message,
+            tone: DSSnackbarTone.error,
+          );
+        }
         context.read<CurrentCubit>().clearActionError();
       },
       child: BlocBuilder<CurrentCubit, CurrentState>(
         builder: (context, state) {
           if (state.status == CurrentStatus.loading) {
             return const DSScaffold(
-              appBar: DSAppBar(title: 'Current'),
+              appBar: DSAppBar(title: 'Текущее'),
               body: Center(child: DSLoading()),
             );
           }
 
           if (state.status == CurrentStatus.error) {
             return DSScaffold(
-              appBar: const DSAppBar(title: 'Current'),
+              appBar: const DSAppBar(title: 'Текущее'),
               body: Center(
                 child: SizedBox(
                   width: 360,
@@ -75,20 +89,19 @@ class _CurrentView extends StatelessWidget {
           final activeTripId = state.activeTripId;
           if (activeTripId == null || !state.hasTrips) {
             return DSScaffold(
-              appBar: const DSAppBar(title: 'Current'),
+              appBar: const DSAppBar(title: 'Текущее'),
               body: Center(
                 child: SizedBox(
                   width: 360,
                   child: DSEmptyState(
                     icon: Icons.wallet_travel_outlined,
                     title: 'Нет активного путешествия',
-                    description:
-                        'Создайте поездку или присоединитесь по коду приглашения.',
+                    description: 'Создайте новое или присоединитесь по коду.',
                     primaryButtonLabel: 'Создать путешествие',
                     onPrimaryPressed: () {
                       _handleCreate(context);
                     },
-                    secondaryButtonLabel: 'Присоединиться по коду',
+                    secondaryButtonLabel: 'Присоединиться',
                     onSecondaryPressed: () {
                       _handleJoin(context);
                     },
@@ -102,6 +115,13 @@ class _CurrentView extends StatelessWidget {
         },
       ),
     );
+  }
+
+  bool _isAlreadyParticipantMessage(String message) {
+    final normalized = message.toLowerCase();
+    return normalized.contains('уже участник') ||
+        normalized.contains('already member') ||
+        normalized.contains('already joined');
   }
 
   Future<void> _handleCreate(BuildContext context) async {

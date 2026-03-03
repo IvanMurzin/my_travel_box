@@ -40,14 +40,23 @@ class DSScaffold extends StatelessWidget {
                   right: 0,
                   height: 240,
                   child: IgnorePointer(
-                    child: DecoratedBox(decoration: BoxDecoration(gradient: tokens.gradients.hero)),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: tokens.gradients.hero,
+                      ),
+                    ),
                   ),
                 ),
               Positioned.fill(
                 child: Padding(
                   padding:
                       contentPadding ??
-                      EdgeInsets.fromLTRB(tokens.spacing.xl, 0, tokens.spacing.xl, 0),
+                      EdgeInsets.fromLTRB(
+                        tokens.spacing.xl,
+                        0,
+                        tokens.spacing.xl,
+                        0,
+                      ),
                   child: body,
                 ),
               ),

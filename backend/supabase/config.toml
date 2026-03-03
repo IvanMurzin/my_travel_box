@@ -1,0 +1,7 @@
+project_id = "my_travel_box"
+
+[functions.ping]
+verify_jwt = false
+
+[functions.refresh_rates]
+verify_jwt = false

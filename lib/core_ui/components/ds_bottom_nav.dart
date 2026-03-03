@@ -28,7 +28,12 @@ class DSBottomNav extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(tokens.spacing.l, 0, tokens.spacing.l, tokens.spacing.m),
+        padding: EdgeInsets.fromLTRB(
+          tokens.spacing.l,
+          0,
+          tokens.spacing.l,
+          tokens.spacing.m,
+        ),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: tokens.colors.bgElevated,
@@ -51,7 +56,9 @@ class DSBottomNav extends StatelessWidget {
                     child: ClipRRect(
                       borderRadius: tokens.radii.m,
                       child: Material(
-                        color: selected ? tokens.colors.accentMuted : Colors.transparent,
+                        color: selected
+                            ? tokens.colors.accentMuted
+                            : Colors.transparent,
                         child: InkWell(
                           onTap: () => onTap(index),
                           borderRadius: tokens.radii.m,
@@ -72,7 +79,11 @@ class DSBottomNav extends StatelessWidget {
                                   duration: tokens.motion.fast,
                                   curve: tokens.motion.emphasized,
                                   scale: selected ? 1.04 : 1,
-                                  child: Icon(item.icon, size: 22, color: foregroundColor),
+                                  child: Icon(
+                                    item.icon,
+                                    size: 22,
+                                    color: foregroundColor,
+                                  ),
                                 ),
                                 SizedBox(height: tokens.spacing.xs),
                                 AnimatedDefaultTextStyle(
@@ -80,7 +91,9 @@ class DSBottomNav extends StatelessWidget {
                                   curve: tokens.motion.standard,
                                   style: tokens.typography.caption.copyWith(
                                     color: foregroundColor,
-                                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                                    fontWeight: selected
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
                                   ),
                                   child: Text(item.label),
                                 ),

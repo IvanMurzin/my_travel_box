@@ -100,9 +100,18 @@ class _DSPreviewPageState extends State<DSPreviewPage> {
         currentIndex: _navIndex,
         onTap: (index) => setState(() => _navIndex = index),
         items: [
-          DSBottomNavItem(icon: Icons.home_outlined, label: l10n.dsBottomNavHome),
-          DSBottomNavItem(icon: Icons.receipt_long_outlined, label: l10n.dsBottomNavSpends),
-          DSBottomNavItem(icon: Icons.person_outline, label: l10n.dsBottomNavProfile),
+          DSBottomNavItem(
+            icon: Icons.home_outlined,
+            label: l10n.dsBottomNavHome,
+          ),
+          DSBottomNavItem(
+            icon: Icons.receipt_long_outlined,
+            label: l10n.dsBottomNavSpends,
+          ),
+          DSBottomNavItem(
+            icon: Icons.person_outline,
+            label: l10n.dsBottomNavProfile,
+          ),
         ],
       ),
       body: SingleChildScrollView(
@@ -123,7 +132,10 @@ class _DSPreviewPageState extends State<DSPreviewPage> {
                   SizedBox(height: tokens.spacing.s),
                   Text(l10n.dsBodyText, style: tokens.typography.body),
                   SizedBox(height: tokens.spacing.s),
-                  Text(l10n.dsBodyMutedText, style: tokens.typography.bodyMuted),
+                  Text(
+                    l10n.dsBodyMutedText,
+                    style: tokens.typography.bodyMuted,
+                  ),
                   SizedBox(height: tokens.spacing.s),
                   Text(l10n.dsCaptionText, style: tokens.typography.caption),
                 ],
@@ -166,7 +178,11 @@ class _DSPreviewPageState extends State<DSPreviewPage> {
               onPressed: () {},
             ),
             SizedBox(height: tokens.spacing.s),
-            DSButton(label: l10n.dsButtonGhost, variant: DSButtonVariant.ghost, onPressed: () {}),
+            DSButton(
+              label: l10n.dsButtonGhost,
+              variant: DSButtonVariant.ghost,
+              onPressed: () {},
+            ),
             SizedBox(height: tokens.spacing.s),
             DSButton(
               label: l10n.dsButtonDestructive,
@@ -174,7 +190,11 @@ class _DSPreviewPageState extends State<DSPreviewPage> {
               onPressed: () {},
             ),
             SizedBox(height: tokens.spacing.s),
-            DSButton(label: l10n.dsButtonLoading, onPressed: () {}, isLoading: true),
+            DSButton(
+              label: l10n.dsButtonLoading,
+              onPressed: () {},
+              isLoading: true,
+            ),
             SizedBox(height: tokens.spacing.xl),
             Text(l10n.dsSectionIconButtons, style: tokens.typography.h1),
             SizedBox(height: tokens.spacing.m),
@@ -202,7 +222,10 @@ class _DSPreviewPageState extends State<DSPreviewPage> {
             SizedBox(height: tokens.spacing.xl),
             Text(l10n.dsSectionFields, style: tokens.typography.h1),
             SizedBox(height: tokens.spacing.m),
-            DSTextField(controller: _defaultController, hintText: l10n.dsFieldDefault),
+            DSTextField(
+              controller: _defaultController,
+              hintText: l10n.dsFieldDefault,
+            ),
             SizedBox(height: tokens.spacing.s),
             DSTextField(
               controller: _searchController,
@@ -210,7 +233,10 @@ class _DSPreviewPageState extends State<DSPreviewPage> {
               variant: DSTextFieldVariant.search,
             ),
             SizedBox(height: tokens.spacing.s),
-            DSTextField(hintText: l10n.dsFieldError, errorText: l10n.dsFieldErrorRequired),
+            DSTextField(
+              hintText: l10n.dsFieldError,
+              errorText: l10n.dsFieldErrorRequired,
+            ),
             SizedBox(height: tokens.spacing.s),
             DSSelectField(
               label: l10n.dsSelectCategoryLabel,
@@ -262,8 +288,14 @@ class _DSPreviewPageState extends State<DSPreviewPage> {
                   DSListItem(
                     title: demoText,
                     subtitle: l10n.dsTripDateRange,
-                    leading: Icon(Icons.flight_takeoff, color: tokens.colors.accentA),
-                    trailing: Text(l10n.dsTripAmount, style: tokens.typography.h2),
+                    leading: Icon(
+                      Icons.flight_takeoff,
+                      color: tokens.colors.accentA,
+                    ),
+                    trailing: Text(
+                      l10n.dsTripAmount,
+                      style: tokens.typography.h2,
+                    ),
                   ),
                   Divider(color: tokens.colors.divider, height: 1),
                   DSListItem(
@@ -273,7 +305,10 @@ class _DSPreviewPageState extends State<DSPreviewPage> {
                       Icons.directions_car_outlined,
                       color: tokens.colors.textSecondary,
                     ),
-                    trailing: Text(l10n.dsTransferAmount, style: tokens.typography.body),
+                    trailing: Text(
+                      l10n.dsTransferAmount,
+                      style: tokens.typography.body,
+                    ),
                   ),
                 ],
               ),
@@ -334,9 +369,17 @@ class _DSPreviewPageState extends State<DSPreviewPage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          DSChip(label: l10n.dsFilterUpcoming, selected: true, onTap: () {}),
+                          DSChip(
+                            label: l10n.dsFilterUpcoming,
+                            selected: true,
+                            onTap: () {},
+                          ),
                           SizedBox(height: tokens.spacing.s),
-                          DSChip(label: l10n.dsFilterShared, selected: false, onTap: () {}),
+                          DSChip(
+                            label: l10n.dsFilterShared,
+                            selected: false,
+                            onTap: () {},
+                          ),
                           SizedBox(height: tokens.spacing.xl),
                           DSButton(
                             label: l10n.dsButtonApply,

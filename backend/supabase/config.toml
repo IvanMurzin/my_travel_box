@@ -47,3 +47,15 @@ verify_jwt = false
 
 [functions.tripMembers]
 verify_jwt = false
+
+[functions.txList]
+verify_jwt = false
+
+[functions.txCreate]
+verify_jwt = false
+
+[functions.txUpdate]
+verify_jwt = false
+
+[functions.txDelete]
+verify_jwt = false

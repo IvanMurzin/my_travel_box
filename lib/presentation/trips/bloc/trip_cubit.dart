@@ -4,6 +4,7 @@ import 'package:my_travel_box/core/logger/app_logger.dart';
 import 'package:my_travel_box/core/types/result.dart';
 import 'package:my_travel_box/domain/profile/entity/profile_entity.dart';
 import 'package:my_travel_box/domain/profile/repository/i_profile_repository.dart';
+import 'package:my_travel_box/domain/transactions/entity/trip_total.dart';
 import 'package:my_travel_box/domain/trips/entity/trip_entity.dart';
 import 'package:my_travel_box/domain/trips/entity/trip_member_entity.dart';
 import 'package:my_travel_box/domain/trips/entity/update_trip_input.dart';
@@ -90,6 +91,22 @@ class TripCubit extends Cubit<TripState> {
     }
 
     emit(state.copyWith(tabIndex: value));
+  }
+
+  void setTotalSpent(TripTotal value) {
+    final trip = state.trip;
+    if (trip == null) {
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        trip: trip.copyWith(
+          totalSpent: value.totalSpent,
+          totalCurrencyCode: value.currencyCode,
+        ),
+      ),
+    );
   }
 
   void clearActionFeedback() {

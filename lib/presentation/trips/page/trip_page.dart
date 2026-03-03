@@ -4,6 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:my_travel_box/core/di/get_it.dart';
 import 'package:my_travel_box/core/routing/app_routes.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
+import 'package:my_travel_box/domain/trips/entity/trip_entity.dart';
+import 'package:my_travel_box/presentation/auth/bloc/auth_cubit.dart';
+import 'package:my_travel_box/presentation/auth/bloc/auth_state.dart';
+import 'package:my_travel_box/presentation/meta/bloc/meta_cubit.dart';
+import 'package:my_travel_box/presentation/transactions/bloc/tx_list_cubit.dart';
+import 'package:my_travel_box/presentation/transactions/bloc/tx_list_state.dart';
+import 'package:my_travel_box/presentation/transactions/widget/add_tx_sheet.dart';
+import 'package:my_travel_box/presentation/transactions/widget/tx_list_tab.dart';
 import 'package:my_travel_box/presentation/trips/bloc/trip_cubit.dart';
 import 'package:my_travel_box/presentation/trips/bloc/trip_state.dart';
 import 'package:my_travel_box/presentation/trips/widget/trip_header.dart';
@@ -16,8 +24,11 @@ class TripPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => getIt<TripCubit>()..load(tripId),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => getIt<TripCubit>()..load(tripId)),
+        BlocProvider(create: (_) => getIt<TxListCubit>()..load(tripId)),
+      ],
       child: const _TripView(),
     );
   }
@@ -30,25 +41,61 @@ class _TripView extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
 
-    return BlocListener<TripCubit, TripState>(
-      listenWhen: (previous, current) {
-        return previous.actionErrorMessage != current.actionErrorMessage ||
-            previous.actionSuccessMessage != current.actionSuccessMessage;
-      },
-      listener: (context, state) {
-        if (state.actionErrorMessage != null) {
-          DSSnackbar.show(
-            context,
-            message: state.actionErrorMessage!,
-            tone: DSSnackbarTone.error,
-          );
-          context.read<TripCubit>().clearActionFeedback();
-        }
-        if (state.actionSuccessMessage != null) {
-          DSSnackbar.show(context, message: state.actionSuccessMessage!);
-          context.read<TripCubit>().clearActionFeedback();
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<TripCubit, TripState>(
+          listenWhen: (previous, current) {
+            return previous.actionErrorMessage != current.actionErrorMessage ||
+                previous.actionSuccessMessage != current.actionSuccessMessage;
+          },
+          listener: (context, state) {
+            if (state.actionErrorMessage != null) {
+              DSSnackbar.show(
+                context,
+                message: state.actionErrorMessage!,
+                tone: DSSnackbarTone.error,
+              );
+              context.read<TripCubit>().clearActionFeedback();
+            }
+            if (state.actionSuccessMessage != null) {
+              DSSnackbar.show(context, message: state.actionSuccessMessage!);
+              context.read<TripCubit>().clearActionFeedback();
+            }
+          },
+        ),
+        BlocListener<TripCubit, TripState>(
+          listenWhen: (previous, current) {
+            final becameReady =
+                previous.status != TripStatus.success &&
+                current.status == TripStatus.success;
+            final membersNotLoaded =
+                current.membersStatus == TripMembersStatus.initial;
+            return becameReady && membersNotLoaded;
+          },
+          listener: (context, state) {
+            final trip = state.trip;
+            if (trip == null) {
+              return;
+            }
+
+            context.read<TripCubit>().loadMembers(trip.id);
+          },
+        ),
+        BlocListener<TxListCubit, TxListState>(
+          listenWhen: (previous, current) {
+            return previous.tripTotal != current.tripTotal &&
+                current.tripTotal != null;
+          },
+          listener: (context, state) {
+            final total = state.tripTotal;
+            if (total == null) {
+              return;
+            }
+
+            context.read<TripCubit>().setTotalSpent(total);
+          },
+        ),
+      ],
       child: BlocBuilder<TripCubit, TripState>(
         builder: (context, state) {
           final trip = state.trip;
@@ -93,6 +140,7 @@ class _TripView extends StatelessWidget {
                         return;
                       }
                       context.read<TripCubit>().load(value);
+                      context.read<TxListCubit>().load(value);
                     },
                   ),
                 ),
@@ -100,29 +148,36 @@ class _TripView extends StatelessWidget {
               TripStatus.success =>
                 trip == null
                     ? const SizedBox.shrink()
-                    : SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            TripHeader(trip: trip),
-                            SizedBox(height: tokens.spacing.l),
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TripHeader(trip: trip),
+                          SizedBox(height: tokens.spacing.l),
+                          if (state.tabIndex == 0) ...[
                             DSButton(
                               label: 'Добавить транзакцию',
                               onPressed: () {
-                                _showComingSoon(context);
+                                _handleAddTransaction(context, trip, state);
                               },
                             ),
                             SizedBox(height: tokens.spacing.l),
-                            TripTabs(
-                              currentIndex: state.tabIndex,
-                              onChanged: (value) {
-                                context.read<TripCubit>().setTabIndex(value);
-                              },
-                            ),
-                            SizedBox(height: tokens.spacing.m),
-                            _TripTabPlaceholder(index: state.tabIndex),
                           ],
-                        ),
+                          TripTabs(
+                            currentIndex: state.tabIndex,
+                            onChanged: (value) {
+                              context.read<TripCubit>().setTabIndex(value);
+                            },
+                          ),
+                          SizedBox(height: tokens.spacing.m),
+                          Expanded(
+                            child: state.tabIndex == 0
+                                ? TxListTab(
+                                    tripId: trip.id,
+                                    members: state.members,
+                                  )
+                                : const _TripTabPlaceholder(index: 1),
+                          ),
+                        ],
                       ),
             },
           );
@@ -131,18 +186,52 @@ class _TripView extends StatelessWidget {
     );
   }
 
-  void _showComingSoon(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (_) {
-        return DSBottomSheet(
-          title: 'Скоро',
-          child: const Text('Создание транзакций появится в FEAT-0006'),
-        );
-      },
+  Future<void> _handleAddTransaction(
+    BuildContext context,
+    TripEntity trip,
+    TripState tripState,
+  ) async {
+    final metaState = context.read<MetaCubit>().state;
+    if (metaState.categories.isEmpty || metaState.currencies.isEmpty) {
+      DSSnackbar.show(
+        context,
+        message: 'Справочники не загружены',
+        tone: DSSnackbarTone.error,
+      );
+      return;
+    }
+
+    final authState = context.read<AuthCubit>().state;
+    final currentUserId = switch (authState) {
+      AuthAuthenticated(profile: final profile) => profile.id,
+      _ => null,
+    };
+
+    final input = await AddTxSheet.show(
+      context,
+      tripId: trip.id,
+      defaultCurrencyCode: trip.baseCurrencyCode,
+      currencies: metaState.currencies,
+      categories: metaState.categories,
+      members: tripState.members,
+      currentUserId: currentUserId,
     );
+
+    if (!context.mounted || input == null) {
+      return;
+    }
+
+    final error = await context.read<TxListCubit>().createTx(input);
+    if (!context.mounted) {
+      return;
+    }
+
+    if (error != null) {
+      DSSnackbar.show(context, message: error, tone: DSSnackbarTone.error);
+      return;
+    }
+
+    DSSnackbar.show(context, message: 'Транзакция добавлена');
   }
 }
 

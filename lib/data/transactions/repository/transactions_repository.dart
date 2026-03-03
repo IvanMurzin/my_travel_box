@@ -25,6 +25,9 @@ class TransactionsRepository implements ITransactionsRepository {
     required String tripId,
     required int limit,
     String? cursor,
+    int? categoryId,
+    DateTime? from,
+    DateTime? to,
   }) {
     return _supabaseService.call<PagedTransactions>(
       functionName: SupabaseFunctions.txList,
@@ -32,6 +35,9 @@ class TransactionsRepository implements ITransactionsRepository {
         'tripId': tripId,
         'limit': limit,
         if (cursor != null) 'cursor': cursor,
+        if (categoryId != null) 'categoryId': categoryId,
+        if (from != null) 'from': from.toUtc().toIso8601String(),
+        if (to != null) 'to': to.toUtc().toIso8601String(),
       },
       dataMapper: (data) {
         final map = _requireJsonMap(data, 'Invalid tx list response data');

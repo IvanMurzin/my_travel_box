@@ -37,7 +37,12 @@ class DSScaffold extends StatelessWidget {
                   child: Padding(
                     padding:
                         contentPadding ??
-                        EdgeInsets.fromLTRB(tokens.spacing.xl, 0, tokens.spacing.xl, 0),
+                        EdgeInsets.fromLTRB(
+                          tokens.spacing.xl,
+                          0,
+                          tokens.spacing.xl,
+                          0,
+                        ),
                     child: body,
                   ),
                 ),
@@ -47,7 +52,12 @@ class DSScaffold extends StatelessWidget {
                 child: Padding(
                   padding:
                       contentPadding ??
-                      EdgeInsets.fromLTRB(tokens.spacing.xl, 0, tokens.spacing.xl, 0),
+                      EdgeInsets.fromLTRB(
+                        tokens.spacing.xl,
+                        0,
+                        tokens.spacing.xl,
+                        0,
+                      ),
                   child: body,
                 ),
               ),

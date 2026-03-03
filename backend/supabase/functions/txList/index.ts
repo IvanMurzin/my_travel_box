@@ -2,12 +2,17 @@ import { requireUser } from '../_shared/auth.ts';
 import { fail, ok } from '../_shared/envelope.ts';
 import { HttpError, mapError } from '../_shared/errors.ts';
 import { createServiceClient } from '../_shared/supabase.ts';
-import { requireObjectBody, requireStringField } from '../_shared/trips.ts';
+import {
+  optionalDateField,
+  requireObjectBody,
+  requireStringField,
+} from '../_shared/trips.ts';
 import {
   decodeCursor,
   encodeCursor,
   mapTransactionsRpcError,
   optionalCursorField,
+  optionalIntField,
   optionalLimitField,
 } from '../_shared/transactions.ts';
 
@@ -28,6 +33,16 @@ Deno.serve(async (req) => {
 
     const cursorRaw = optionalCursorField(body.cursor);
     const cursor = cursorRaw == null ? null : decodeCursor(cursorRaw);
+    const categoryId = optionalIntField(body.categoryId, 'categoryId');
+    if (categoryId != null && categoryId <= 0) {
+      throw new HttpError(422, 'validation', 'categoryId is invalid');
+    }
+
+    const from = optionalDateField(body.from, 'from');
+    const to = optionalDateField(body.to, 'to');
+    if (from != null && to != null && Date.parse(from) > Date.parse(to)) {
+      throw new HttpError(422, 'validation', 'from must be before to');
+    }
 
     const client = createServiceClient();
     const { data, error } = await client.rpc('rpc_tx_list', {
@@ -36,6 +51,9 @@ Deno.serve(async (req) => {
       p_limit: limit,
       p_cursor_occurred_at: cursor?.occurredAt ?? null,
       p_cursor_id: cursor?.id ?? null,
+      p_category_id: categoryId,
+      p_from: from,
+      p_to: to,
     });
 
     if (error != null) {

@@ -5,6 +5,8 @@ import 'package:my_travel_box/core/di/get_it.dart';
 import 'package:my_travel_box/core/routing/app_routes.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
 import 'package:my_travel_box/domain/trips/entity/trip_entity.dart';
+import 'package:my_travel_box/presentation/analytics/bloc/analytics_cubit.dart';
+import 'package:my_travel_box/presentation/analytics/widget/analytics_tab.dart';
 import 'package:my_travel_box/presentation/auth/bloc/auth_cubit.dart';
 import 'package:my_travel_box/presentation/auth/bloc/auth_state.dart';
 import 'package:my_travel_box/presentation/meta/bloc/meta_cubit.dart';
@@ -28,6 +30,9 @@ class TripPage extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => getIt<TripCubit>()..load(tripId)),
         BlocProvider(create: (_) => getIt<TxListCubit>()..load(tripId)),
+        BlocProvider(
+          create: (_) => getIt<AnalyticsCubit>()..loadInitial(tripId),
+        ),
       ],
       child: const _TripView(),
     );
@@ -93,6 +98,7 @@ class _TripView extends StatelessWidget {
             }
 
             context.read<TripCubit>().setTotalSpent(total);
+            context.read<AnalyticsCubit>().reload();
           },
         ),
       ],
@@ -141,6 +147,7 @@ class _TripView extends StatelessWidget {
                       }
                       context.read<TripCubit>().load(value);
                       context.read<TxListCubit>().load(value);
+                      context.read<AnalyticsCubit>().loadInitial(value);
                     },
                   ),
                 ),
@@ -175,7 +182,7 @@ class _TripView extends StatelessWidget {
                                     tripId: trip.id,
                                     members: state.members,
                                   )
-                                : const _TripTabPlaceholder(index: 1),
+                                : AnalyticsTab(tripId: trip.id),
                           ),
                         ],
                       ),
@@ -232,35 +239,5 @@ class _TripView extends StatelessWidget {
     }
 
     DSSnackbar.show(context, message: 'Транзакция добавлена');
-  }
-}
-
-class _TripTabPlaceholder extends StatelessWidget {
-  const _TripTabPlaceholder({required this.index});
-
-  final int index;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = DSTokens.of(context);
-
-    return DSCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            index == 0 ? 'Transactions' : 'Analytics',
-            style: tokens.typography.h2,
-          ),
-          SizedBox(height: tokens.spacing.s),
-          Text(
-            index == 0
-                ? 'Раздел транзакций будет добавлен в FEAT-0006.'
-                : 'Раздел аналитики будет добавлен в FEAT-0007.',
-            style: tokens.typography.bodyMuted,
-          ),
-        ],
-      ),
-    );
   }
 }

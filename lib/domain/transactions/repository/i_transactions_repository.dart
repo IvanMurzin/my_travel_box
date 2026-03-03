@@ -10,6 +10,9 @@ abstract interface class ITransactionsRepository {
     required String tripId,
     required int limit,
     String? cursor,
+    int? categoryId,
+    DateTime? from,
+    DateTime? to,
   });
 
   Future<Result<TxMutationResult>> create(CreateTxInput input);

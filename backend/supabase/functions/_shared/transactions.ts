@@ -54,6 +54,14 @@ export function optionalLimitField(value: unknown, fieldName: string): number | 
   return limit;
 }
 
+export function optionalIntField(value: unknown, fieldName: string): number | null {
+  if (value === undefined || value === null) {
+    return null;
+  }
+
+  return requireIntField(value, fieldName);
+}
+
 export function optionalNullableStringField(
   value: unknown,
   fieldName: string,

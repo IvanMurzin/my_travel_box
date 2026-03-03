@@ -1,26 +1,248 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:my_travel_box/core/di/get_it.dart';
+import 'package:my_travel_box/core/routing/app_routes.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
+import 'package:my_travel_box/domain/trips/entity/trip_entity.dart';
+import 'package:my_travel_box/presentation/auth/bloc/auth_cubit.dart';
+import 'package:my_travel_box/presentation/auth/bloc/auth_state.dart';
+import 'package:my_travel_box/presentation/trips/bloc/trips_list_cubit.dart';
+import 'package:my_travel_box/presentation/trips/bloc/trips_list_state.dart';
+import 'package:my_travel_box/presentation/trips/widget/create_trip_sheet.dart';
+import 'package:my_travel_box/presentation/trips/widget/join_trip_sheet.dart';
+import 'package:my_travel_box/presentation/trips/widget/trip_card.dart';
+import 'package:my_travel_box/presentation/trips/widget/trip_context_sheet.dart';
+import 'package:my_travel_box/presentation/trips/widget/trips_archive_toggle.dart';
 
 class TripsListPage extends StatelessWidget {
   const TripsListPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return DSScaffold(
-      appBar: const DSAppBar(title: 'Trips'),
-      body: Center(
-        child: SizedBox(
-          width: 360,
-          child: DSEmptyState(
-            icon: Icons.luggage_outlined,
-            title: 'Trips list placeholder',
-            description:
-                'Trips feature modules will be connected in the next feature.',
-            primaryButtonLabel: 'Coming soon',
-            onPrimaryPressed: () {},
-          ),
+    return BlocProvider(
+      create: (_) => getIt<TripsListCubit>(),
+      child: const _TripsListView(),
+    );
+  }
+}
+
+class _TripsListView extends StatelessWidget {
+  const _TripsListView();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = DSTokens.of(context);
+
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<TripsListCubit, TripsListState>(
+          listenWhen: (previous, current) {
+            return previous.actionErrorMessage != current.actionErrorMessage ||
+                previous.actionSuccessMessage != current.actionSuccessMessage;
+          },
+          listener: (context, state) {
+            if (state.actionErrorMessage != null) {
+              DSSnackbar.show(
+                context,
+                message: state.actionErrorMessage!,
+                tone: DSSnackbarTone.error,
+              );
+              context.read<TripsListCubit>().clearActionFeedback();
+            }
+            if (state.actionSuccessMessage != null) {
+              DSSnackbar.show(context, message: state.actionSuccessMessage!);
+              context.read<TripsListCubit>().clearActionFeedback();
+            }
+          },
+        ),
+      ],
+      child: DSScaffold(
+        appBar: DSAppBar(
+          title: 'Мои путешествия',
+          actions: [
+            DSIconButton(
+              icon: Icons.group_add_outlined,
+              variant: DSIconButtonVariant.ghost,
+              onPressed: () {
+                _handleJoin(context);
+              },
+            ),
+            DSIconButton(
+              icon: Icons.add,
+              variant: DSIconButtonVariant.ghost,
+              onPressed: () {
+                _handleCreate(context);
+              },
+            ),
+          ],
+        ),
+        body: BlocBuilder<TripsListCubit, TripsListState>(
+          builder: (context, state) {
+            if (state.status == TripsListStatus.loading &&
+                state.trips.isEmpty) {
+              return const Center(child: DSLoading());
+            }
+
+            if (state.status == TripsListStatus.error && state.trips.isEmpty) {
+              return Center(
+                child: SizedBox(
+                  width: 360,
+                  child: DSEmptyState(
+                    icon: Icons.sync_problem_outlined,
+                    title: 'Не удалось загрузить поездки',
+                    description: state.errorMessage ?? 'Попробуйте снова',
+                    primaryButtonLabel: 'Повторить',
+                    onPrimaryPressed: () {
+                      context.read<TripsListCubit>().load();
+                    },
+                  ),
+                ),
+              );
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TripsArchiveToggle(
+                  includeArchived: state.includeArchived,
+                  onChanged: (value) {
+                    context.read<TripsListCubit>().setIncludeArchived(value);
+                  },
+                ),
+                SizedBox(height: tokens.spacing.m),
+                Expanded(
+                  child: state.trips.isEmpty
+                      ? Center(
+                          child: SizedBox(
+                            width: 360,
+                            child: DSEmptyState(
+                              icon: Icons.luggage_outlined,
+                              title: 'Путешествий пока нет',
+                              description:
+                                  'Создайте поездку или присоединитесь по коду.',
+                              primaryButtonLabel: 'Создать',
+                              onPrimaryPressed: () {
+                                _handleCreate(context);
+                              },
+                              secondaryButtonLabel: 'Присоединиться',
+                              onSecondaryPressed: () {
+                                _handleJoin(context);
+                              },
+                            ),
+                          ),
+                        )
+                      : BlocBuilder<AuthCubit, AuthState>(
+                          builder: (context, authState) {
+                            final activeTripId = switch (authState) {
+                              AuthAuthenticated(profile: final profile) =>
+                                profile.activeTripId,
+                              _ => null,
+                            };
+
+                            return ListView.separated(
+                              itemCount: state.trips.length,
+                              separatorBuilder: (context, index) =>
+                                  SizedBox(height: tokens.spacing.s),
+                              itemBuilder: (context, index) {
+                                final trip = state.trips[index];
+
+                                return TripCard(
+                                  trip: trip,
+                                  isActive: trip.id == activeTripId,
+                                  onTap: () {
+                                    context.push(AppRoutes.tripPath(trip.id));
+                                  },
+                                  onLongPress: () {
+                                    _handleTripContext(
+                                      context,
+                                      trip,
+                                      isActive: trip.id == activeTripId,
+                                    );
+                                  },
+                                );
+                              },
+                            );
+                          },
+                        ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
+  }
+
+  Future<void> _handleCreate(BuildContext context) async {
+    final input = await CreateTripSheet.show(context);
+    if (!context.mounted || input == null) {
+      return;
+    }
+
+    final trip = await context.read<TripsListCubit>().createTrip(input);
+    if (!context.mounted || trip == null) {
+      return;
+    }
+
+    context.push(AppRoutes.tripPath(trip.id));
+  }
+
+  Future<void> _handleJoin(BuildContext context) async {
+    final code = await JoinTripSheet.show(context);
+    if (!context.mounted || code == null) {
+      return;
+    }
+
+    final trip = await context.read<TripsListCubit>().joinByCode(code);
+    if (!context.mounted || trip == null) {
+      return;
+    }
+
+    context.push(AppRoutes.tripPath(trip.id));
+  }
+
+  Future<void> _handleTripContext(
+    BuildContext context,
+    TripEntity trip, {
+    required bool isActive,
+  }) async {
+    final action = await TripContextSheet.show(
+      context,
+      isArchived: trip.isArchived,
+      isActive: isActive,
+    );
+
+    if (!context.mounted || action == null) {
+      return;
+    }
+
+    switch (action) {
+      case TripContextAction.open:
+        context.push(AppRoutes.tripPath(trip.id));
+        break;
+      case TripContextAction.makeActive:
+        await context.read<TripsListCubit>().setActive(trip.id);
+        break;
+      case TripContextAction.archiveToggle:
+        await context.read<TripsListCubit>().archiveToggle(
+          tripId: trip.id,
+          isArchived: !trip.isArchived,
+        );
+        break;
+      case TripContextAction.delete:
+        DSDialog.show<void>(
+          context,
+          title: 'Удалить путешествие?',
+          description: 'Это действие нельзя отменить.',
+          confirmText: 'Удалить',
+          cancelText: 'Отмена',
+          destructive: true,
+          onConfirm: () {
+            context.read<TripsListCubit>().delete(trip.id);
+          },
+        );
+        break;
+    }
   }
 }

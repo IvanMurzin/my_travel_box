@@ -1,209 +1,134 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:my_travel_box/core/di/get_it.dart';
+import 'package:my_travel_box/core/routing/app_routes.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
-import 'package:my_travel_box/domain/meta/entity/category_entity.dart';
-import 'package:my_travel_box/domain/meta/entity/currency_entity.dart';
-import 'package:my_travel_box/presentation/meta/bloc/meta_cubit.dart';
-import 'package:my_travel_box/presentation/meta/bloc/meta_state.dart';
-import 'package:my_travel_box/presentation/meta/widget/category_picker_sheet.dart';
-import 'package:my_travel_box/presentation/meta/widget/currency_picker_sheet.dart';
+import 'package:my_travel_box/presentation/current/bloc/current_cubit.dart';
+import 'package:my_travel_box/presentation/current/bloc/current_state.dart';
+import 'package:my_travel_box/presentation/trips/page/trip_page.dart';
+import 'package:my_travel_box/presentation/trips/widget/create_trip_sheet.dart';
+import 'package:my_travel_box/presentation/trips/widget/join_trip_sheet.dart';
 
-class CurrentPage extends StatefulWidget {
+class CurrentPage extends StatelessWidget {
   const CurrentPage({super.key});
 
   @override
-  State<CurrentPage> createState() => _CurrentPageState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => getIt<CurrentCubit>(),
+      child: const _CurrentView(),
+    );
+  }
 }
 
-class _CurrentPageState extends State<CurrentPage> {
-  CurrencyEntity? _selectedCurrency;
-  CategoryEntity? _selectedCategory;
+class _CurrentView extends StatelessWidget {
+  const _CurrentView();
 
   @override
   Widget build(BuildContext context) {
-    final tokens = DSTokens.of(context);
-
-    return BlocListener<MetaCubit, MetaState>(
+    return BlocListener<CurrentCubit, CurrentState>(
       listenWhen: (previous, current) {
-        return previous.categoriesErrorMessage !=
-                current.categoriesErrorMessage ||
-            previous.currenciesErrorMessage != current.currenciesErrorMessage;
+        return previous.actionErrorMessage != current.actionErrorMessage;
       },
       listener: (context, state) {
-        if (state.categoriesErrorMessage != null) {
-          DSSnackbar.show(
-            context,
-            message: state.categoriesErrorMessage!,
-            tone: DSSnackbarTone.error,
-          );
-          context.read<MetaCubit>().clearCategoriesError();
+        if (state.actionErrorMessage == null) {
+          return;
         }
-        if (state.currenciesErrorMessage != null) {
-          DSSnackbar.show(
-            context,
-            message: state.currenciesErrorMessage!,
-            tone: DSSnackbarTone.error,
-          );
-          context.read<MetaCubit>().clearCurrenciesError();
-        }
+
+        DSSnackbar.show(
+          context,
+          message: state.actionErrorMessage!,
+          tone: DSSnackbarTone.error,
+        );
+        context.read<CurrentCubit>().clearActionError();
       },
-      child: DSScaffold(
-        appBar: const DSAppBar(title: 'Current Trip'),
-        body: BlocBuilder<MetaCubit, MetaState>(
-          builder: (context, state) {
-            final hasCurrencies = state.currencies.isNotEmpty;
-            final hasCategories = state.categories.isNotEmpty;
+      child: BlocBuilder<CurrentCubit, CurrentState>(
+        builder: (context, state) {
+          if (state.status == CurrentStatus.loading) {
+            return const DSScaffold(
+              appBar: DSAppBar(title: 'Current'),
+              body: Center(child: DSLoading()),
+            );
+          }
 
-            if (!hasCurrencies && !hasCategories) {
-              final isLoading =
-                  state.currenciesStatus == MetaStatus.loading ||
-                  state.categoriesStatus == MetaStatus.loading;
-              if (isLoading) {
-                return const Center(child: DSLoading());
-              }
-
-              return Center(
+          if (state.status == CurrentStatus.error) {
+            return DSScaffold(
+              appBar: const DSAppBar(title: 'Current'),
+              body: Center(
                 child: SizedBox(
                   width: 360,
                   child: DSEmptyState(
                     icon: Icons.sync_problem_outlined,
-                    title: 'Meta data is unavailable',
-                    description:
-                        'Failed to load categories and currencies. Retry to continue.',
-                    primaryButtonLabel: 'Retry',
+                    title: 'Не удалось загрузить данные',
+                    description: state.errorMessage ?? 'Попробуйте снова',
+                    primaryButtonLabel: 'Повторить',
                     onPrimaryPressed: () {
-                      context.read<MetaCubit>().reloadCategories();
-                      context.read<MetaCubit>().refreshCurrencies();
+                      context.read<CurrentCubit>().load();
                     },
                   ),
                 ),
-              );
-            }
-
-            return SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  DSCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        DSSelectField(
-                          label: 'Currency',
-                          hintText: 'Select currency',
-                          value: _selectedCurrency == null
-                              ? null
-                              : '${_selectedCurrency!.code} · ${_selectedCurrency!.name}',
-                          onTap: hasCurrencies
-                              ? () {
-                                  _openCurrencyPicker(
-                                    context,
-                                    state.currencies,
-                                  );
-                                }
-                              : null,
-                        ),
-                        SizedBox(height: tokens.spacing.s),
-                        DSSelectField(
-                          label: 'Category',
-                          hintText: 'Select category',
-                          value: _selectedCategory?.title,
-                          onTap: hasCategories
-                              ? () {
-                                  _openCategoryPicker(
-                                    context,
-                                    state.categories,
-                                  );
-                                }
-                              : null,
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: tokens.spacing.l),
-                  DSCard(
-                    child: Column(
-                      children: [
-                        DSListItem(
-                          title: 'Currencies loaded',
-                          subtitle: '${state.currencies.length}',
-                        ),
-                        Divider(height: 1, color: tokens.colors.divider),
-                        DSListItem(
-                          title: 'Categories loaded',
-                          subtitle: '${state.categories.length}',
-                        ),
-                        if (state.lastCurrenciesUpdatedAt != null) ...[
-                          Divider(height: 1, color: tokens.colors.divider),
-                          DSListItem(
-                            title: 'Rates updated at',
-                            subtitle: state.lastCurrenciesUpdatedAt!
-                                .toIso8601String(),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: tokens.spacing.l),
-                  DSButton(
-                    label: 'Refresh rates now',
-                    variant: DSButtonVariant.secondary,
-                    onPressed: () {
-                      context.read<MetaCubit>().refreshCurrencies();
-                    },
-                  ),
-                  SizedBox(height: tokens.spacing.s),
-                  DSButton(
-                    label: 'Reload categories',
-                    variant: DSButtonVariant.ghost,
-                    onPressed: () {
-                      context.read<MetaCubit>().reloadCategories();
-                    },
-                  ),
-                ],
               ),
             );
-          },
-        ),
+          }
+
+          final activeTripId = state.activeTripId;
+          if (activeTripId == null || !state.hasTrips) {
+            return DSScaffold(
+              appBar: const DSAppBar(title: 'Current'),
+              body: Center(
+                child: SizedBox(
+                  width: 360,
+                  child: DSEmptyState(
+                    icon: Icons.wallet_travel_outlined,
+                    title: 'Нет активного путешествия',
+                    description:
+                        'Создайте поездку или присоединитесь по коду приглашения.',
+                    primaryButtonLabel: 'Создать путешествие',
+                    onPrimaryPressed: () {
+                      _handleCreate(context);
+                    },
+                    secondaryButtonLabel: 'Присоединиться по коду',
+                    onSecondaryPressed: () {
+                      _handleJoin(context);
+                    },
+                  ),
+                ),
+              ),
+            );
+          }
+
+          return TripPage(tripId: activeTripId);
+        },
       ),
     );
   }
 
-  Future<void> _openCurrencyPicker(
-    BuildContext context,
-    List<CurrencyEntity> currencies,
-  ) async {
-    final selected = await CurrencyPickerSheet.show(
-      context,
-      currencies: currencies,
-      selectedCurrencyCode: _selectedCurrency?.code,
-    );
-
-    if (!mounted || selected == null) {
+  Future<void> _handleCreate(BuildContext context) async {
+    final input = await CreateTripSheet.show(context);
+    if (!context.mounted || input == null) {
       return;
     }
 
-    setState(() {
-      _selectedCurrency = selected;
-    });
+    final trip = await context.read<CurrentCubit>().createTrip(input);
+    if (!context.mounted || trip == null) {
+      return;
+    }
+
+    context.push(AppRoutes.tripPath(trip.id));
   }
 
-  Future<void> _openCategoryPicker(
-    BuildContext context,
-    List<CategoryEntity> categories,
-  ) async {
-    final selected = await CategoryPickerSheet.show(
-      context,
-      categories: categories,
-      selectedCategoryId: _selectedCategory?.id,
-    );
-
-    if (!mounted || selected == null) {
+  Future<void> _handleJoin(BuildContext context) async {
+    final code = await JoinTripSheet.show(context);
+    if (!context.mounted || code == null) {
       return;
     }
 
-    setState(() {
-      _selectedCategory = selected;
-    });
+    final trip = await context.read<CurrentCubit>().joinByCode(code);
+    if (!context.mounted || trip == null) {
+      return;
+    }
+
+    context.push(AppRoutes.tripPath(trip.id));
   }
 }

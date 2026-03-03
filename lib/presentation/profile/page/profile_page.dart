@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:my_travel_box/core/di/get_it.dart';
+import 'package:my_travel_box/core/routing/app_routes.dart';
+import 'package:my_travel_box/core/types/result.dart';
 import 'package:my_travel_box/core/types/app_theme_mode.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
 import 'package:my_travel_box/domain/profile/entity/profile_entity.dart';
+import 'package:my_travel_box/domain/profile/repository/i_profile_repository.dart';
+import 'package:my_travel_box/domain/trips/entity/trip_entity.dart';
+import 'package:my_travel_box/domain/trips/repository/i_trips_repository.dart';
 import 'package:my_travel_box/presentation/auth/bloc/auth_cubit.dart';
 import 'package:my_travel_box/presentation/auth/bloc/auth_state.dart';
 import 'package:my_travel_box/presentation/profile/bloc/profile_cubit.dart';
@@ -14,6 +20,8 @@ import 'package:my_travel_box/presentation/profile/bloc/profile_update_cubit.dar
 import 'package:my_travel_box/presentation/profile/bloc/profile_update_state.dart';
 import 'package:my_travel_box/presentation/profile/widget/edit_name_sheet.dart';
 import 'package:my_travel_box/presentation/profile/widget/profile_option_sheet.dart';
+import 'package:my_travel_box/presentation/trips/widget/create_trip_sheet.dart';
+import 'package:my_travel_box/presentation/trips/widget/join_trip_sheet.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -137,6 +145,32 @@ class ProfilePage extends StatelessWidget {
                                               context,
                                               state.localeCode,
                                             );
+                                          },
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: tokens.spacing.l),
+                            DSCard(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  DSButton(
+                                    label: 'Create trip',
+                                    onPressed: isBusy
+                                        ? null
+                                        : () {
+                                            _createTripFromProfile(context);
+                                          },
+                                  ),
+                                  SizedBox(height: tokens.spacing.s),
+                                  DSButton(
+                                    label: 'Join by code',
+                                    variant: DSButtonVariant.secondary,
+                                    onPressed: isBusy
+                                        ? null
+                                        : () {
+                                            _joinTripFromProfile(context);
                                           },
                                   ),
                                 ],
@@ -290,5 +324,67 @@ class ProfilePage extends StatelessWidget {
       'ru' => 'Russian',
       _ => normalized,
     };
+  }
+
+  Future<void> _createTripFromProfile(BuildContext context) async {
+    final input = await CreateTripSheet.show(context);
+    if (!context.mounted || input == null) {
+      return;
+    }
+
+    final result = await getIt<ITripsRepository>().create(input);
+    switch (result) {
+      case Success<TripEntity>(value: final trip):
+        await _syncAuthProfile();
+        if (!context.mounted) {
+          return;
+        }
+        context.push(AppRoutes.tripPath(trip.id));
+      case FailureResult<TripEntity>(failure: final failure):
+        if (!context.mounted) {
+          return;
+        }
+        DSSnackbar.show(
+          context,
+          message: failure.message,
+          tone: DSSnackbarTone.error,
+        );
+    }
+  }
+
+  Future<void> _joinTripFromProfile(BuildContext context) async {
+    final code = await JoinTripSheet.show(context);
+    if (!context.mounted || code == null) {
+      return;
+    }
+
+    final result = await getIt<ITripsRepository>().joinByCode(code: code);
+    switch (result) {
+      case Success<TripEntity>(value: final trip):
+        await _syncAuthProfile();
+        if (!context.mounted) {
+          return;
+        }
+        context.push(AppRoutes.tripPath(trip.id));
+      case FailureResult<TripEntity>(failure: final failure):
+        if (!context.mounted) {
+          return;
+        }
+        DSSnackbar.show(
+          context,
+          message: failure.message,
+          tone: DSSnackbarTone.error,
+        );
+    }
+  }
+
+  Future<void> _syncAuthProfile() async {
+    final result = await getIt<IProfileRepository>().me();
+    switch (result) {
+      case Success<ProfileEntity>(value: final profile):
+        getIt<AuthCubit>().setProfile(profile);
+      case FailureResult<ProfileEntity>():
+        break;
+    }
   }
 }

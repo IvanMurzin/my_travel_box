@@ -20,3 +20,30 @@ verify_jwt = false
 
 [functions.getCurrencies]
 verify_jwt = false
+
+[functions.tripsList]
+verify_jwt = false
+
+[functions.tripsCreate]
+verify_jwt = false
+
+[functions.tripsUpdate]
+verify_jwt = false
+
+[functions.tripsArchiveToggle]
+verify_jwt = false
+
+[functions.tripsDelete]
+verify_jwt = false
+
+[functions.tripsSetActive]
+verify_jwt = false
+
+[functions.tripsJoinByCode]
+verify_jwt = false
+
+[functions.tripsLeave]
+verify_jwt = false
+
+[functions.tripMembers]
+verify_jwt = false

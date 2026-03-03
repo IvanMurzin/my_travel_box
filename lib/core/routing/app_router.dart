@@ -11,6 +11,9 @@ import 'package:my_travel_box/presentation/auth/page/login_page.dart';
 import 'package:my_travel_box/presentation/auth/page/signup_page.dart';
 import 'package:my_travel_box/presentation/current/page/current_page.dart';
 import 'package:my_travel_box/presentation/profile/page/profile_page.dart';
+import 'package:my_travel_box/presentation/trips/page/trip_invite_page.dart';
+import 'package:my_travel_box/presentation/trips/page/trip_page.dart';
+import 'package:my_travel_box/presentation/trips/page/trip_settings_page.dart';
 import 'package:my_travel_box/presentation/trips/page/trips_list_page.dart';
 
 final AuthCubit _authCubit = getIt<AuthCubit>();
@@ -67,6 +70,34 @@ final appRouter = GoRouter(
               path: AppRoutes.trips,
               name: AppRoutes.tripsName,
               builder: (context, state) => const TripsListPage(),
+              routes: [
+                GoRoute(
+                  path: ':tripId',
+                  name: AppRoutes.tripName,
+                  builder: (context, state) {
+                    final tripId = state.pathParameters['tripId'] ?? '';
+                    return TripPage(tripId: tripId);
+                  },
+                  routes: [
+                    GoRoute(
+                      path: 'settings',
+                      name: AppRoutes.tripSettingsName,
+                      builder: (context, state) {
+                        final tripId = state.pathParameters['tripId'] ?? '';
+                        return TripSettingsPage(tripId: tripId);
+                      },
+                    ),
+                    GoRoute(
+                      path: 'invite',
+                      name: AppRoutes.tripInviteName,
+                      builder: (context, state) {
+                        final tripId = state.pathParameters['tripId'] ?? '';
+                        return TripInvitePage(tripId: tripId);
+                      },
+                    ),
+                  ],
+                ),
+              ],
             ),
           ],
         ),

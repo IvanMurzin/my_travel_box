@@ -5,7 +5,7 @@ import 'package:my_travel_box/core/local_storage/theme_mode_storage.dart';
 
 @injectable
 class ThemeModeCubit extends Cubit<ThemeMode> {
-  ThemeModeCubit(this._storage) : super(ThemeMode.system) {
+  ThemeModeCubit(this._storage) : super(ThemeMode.dark) {
     _load();
   }
 

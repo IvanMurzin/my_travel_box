@@ -11,6 +11,9 @@ build/
 **/*.gr.dart
 **/*.gen.dart
 **/*.config.dart
+lib/l10n/app_localizations.dart
+lib/l10n/app_localizations_en.dart
+lib/l10n/app_localizations_ru.dart
 
 # IDE
 .idea/

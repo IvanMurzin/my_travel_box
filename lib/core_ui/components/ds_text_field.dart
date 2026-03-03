@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+
+import '../tokens/ds_tokens.dart';
+
+enum DSTextFieldVariant { standard, search }
+
+class DSTextField extends StatelessWidget {
+  const DSTextField({
+    super.key,
+    this.controller,
+    this.hintText,
+    this.errorText,
+    this.enabled = true,
+    this.variant = DSTextFieldVariant.standard,
+    this.onChanged,
+  });
+
+  final TextEditingController? controller;
+  final String? hintText;
+  final String? errorText;
+  final bool enabled;
+  final DSTextFieldVariant variant;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = DSTokens.of(context);
+
+    return TextField(
+      controller: controller,
+      enabled: enabled,
+      onChanged: onChanged,
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+      style: tokens.typography.body.copyWith(color: tokens.colors.textPrimary),
+      decoration: InputDecoration(
+        hintText: hintText,
+        errorText: errorText,
+        hintStyle: tokens.typography.body.copyWith(
+          color: tokens.colors.textTertiary,
+        ),
+        filled: true,
+        fillColor: tokens.colors.surface,
+        prefixIcon: variant == DSTextFieldVariant.search
+            ? Icon(Icons.search, color: tokens.colors.textTertiary)
+            : null,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: tokens.spacing.l,
+          vertical: tokens.spacing.m,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: tokens.radii.m,
+          borderSide: BorderSide(color: tokens.colors.borderSubtle),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: tokens.radii.m,
+          borderSide: BorderSide(color: tokens.colors.borderSubtle),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: tokens.radii.m,
+          borderSide: BorderSide(color: tokens.colors.accentMuted, width: 1.2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: tokens.radii.m,
+          borderSide: BorderSide(color: tokens.colors.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: tokens.radii.m,
+          borderSide: BorderSide(color: tokens.colors.error, width: 1.2),
+        ),
+      ),
+    );
+  }
+}

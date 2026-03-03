@@ -10,8 +10,13 @@ import 'package:my_travel_box/presentation/profile/page/profile_page.dart';
 import 'package:my_travel_box/presentation/trips/page/trips_list_page.dart';
 
 final appRouter = GoRouter(
-  initialLocation: AppRoutes.bootstrap,
+  initialLocation: AppRoutes.root,
   routes: [
+    GoRoute(
+      path: AppRoutes.root,
+      name: AppRoutes.rootName,
+      builder: (context, state) => const AppBootstrapPage(),
+    ),
     GoRoute(
       path: AppRoutes.bootstrap,
       name: AppRoutes.bootstrapName,

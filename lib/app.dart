@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:my_travel_box/core/di/get_it.dart';
+import 'package:my_travel_box/core/localization/app_locale_controller.dart';
 import 'package:my_travel_box/core/routing/app_router.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
 import 'package:my_travel_box/l10n/app_localizations.dart';
@@ -9,19 +10,28 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      theme: DSTheme.lightTheme,
-      darkTheme: DSTheme.darkTheme,
-      themeMode: ThemeMode.dark,
-      routerConfig: appRouter,
-      debugShowCheckedModeBanner: false,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
+    final themeController = getIt<DSThemeController>();
+    final localeController = getIt<AppLocaleController>();
+
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeController,
+      builder: (context, themeMode, _) {
+        return ValueListenableBuilder<Locale?>(
+          valueListenable: localeController,
+          builder: (context, locale, _) {
+            return MaterialApp.router(
+              theme: DSTheme.lightTheme,
+              darkTheme: DSTheme.darkTheme,
+              themeMode: themeMode,
+              locale: locale,
+              routerConfig: appRouter,
+              debugShowCheckedModeBanner: false,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+            );
+          },
+        );
+      },
     );
   }
 }

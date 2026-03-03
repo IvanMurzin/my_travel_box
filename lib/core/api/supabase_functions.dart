@@ -1,5 +1,7 @@
 abstract final class SupabaseFunctions {
   static const String me = 'me';
+  static const String profileUpdate = 'profile_update';
+  static const String accountDelete = 'account_delete';
   static const String getCurrencies = 'getCurrencies';
   static const String getCategories = 'getCategories';
   static const String tripsList = 'tripsList';

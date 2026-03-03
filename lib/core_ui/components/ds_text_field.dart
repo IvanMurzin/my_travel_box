@@ -11,6 +11,12 @@ class DSTextField extends StatelessWidget {
     this.hintText,
     this.errorText,
     this.enabled = true,
+    this.obscureText = false,
+    this.keyboardType,
+    this.textInputAction,
+    this.onSubmitted,
+    this.autocorrect = true,
+    this.autofillHints,
     this.variant = DSTextFieldVariant.standard,
     this.onChanged,
   });
@@ -19,6 +25,12 @@ class DSTextField extends StatelessWidget {
   final String? hintText;
   final String? errorText;
   final bool enabled;
+  final bool obscureText;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
+  final bool autocorrect;
+  final Iterable<String>? autofillHints;
   final DSTextFieldVariant variant;
   final ValueChanged<String>? onChanged;
 
@@ -29,6 +41,12 @@ class DSTextField extends StatelessWidget {
     return TextField(
       controller: controller,
       enabled: enabled,
+      obscureText: obscureText,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      onSubmitted: onSubmitted,
+      autocorrect: autocorrect,
+      autofillHints: autofillHints,
       onChanged: onChanged,
       onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       style: tokens.typography.body.copyWith(color: tokens.colors.textPrimary),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:my_travel_box/core/di/get_it.dart';
+import 'package:my_travel_box/core/types/app_theme_mode.dart';
 import 'package:my_travel_box/l10n/app_localizations.dart';
 
 import '../components/ds_app_bar.dart';
@@ -18,7 +19,7 @@ import '../components/ds_select_field.dart';
 import '../components/ds_snackbar.dart';
 import '../components/ds_tab_bar.dart';
 import '../components/ds_text_field.dart';
-import '../theme/theme_mode_cubit.dart';
+import '../theme/ds_theme_controller.dart';
 import '../tokens/ds_tokens.dart';
 
 class DSPreviewPage extends StatefulWidget {
@@ -60,6 +61,7 @@ class _DSPreviewPageState extends State<DSPreviewPage> {
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final themeController = getIt<DSThemeController>();
 
     if (_dynamicTextController.text.isEmpty) {
       _dynamicTextController.text = l10n.dsButtonPrimary;
@@ -74,14 +76,21 @@ class _DSPreviewPageState extends State<DSPreviewPage> {
       appBar: DSAppBar(
         title: l10n.dsPreviewTitle,
         actions: [
-          BlocBuilder<ThemeModeCubit, ThemeMode>(
-            builder: (context, state) {
+          ValueListenableBuilder<ThemeMode>(
+            valueListenable: themeController,
+            builder: (context, state, _) {
               return DSIconButton(
                 icon: state == ThemeMode.dark
                     ? Icons.dark_mode_outlined
                     : Icons.light_mode_outlined,
                 variant: DSIconButtonVariant.ghost,
-                onPressed: () => context.read<ThemeModeCubit>().toggle(),
+                onPressed: () {
+                  if (state == ThemeMode.dark) {
+                    themeController.setMode(AppThemeMode.light);
+                    return;
+                  }
+                  themeController.setMode(AppThemeMode.dark);
+                },
               );
             },
           ),

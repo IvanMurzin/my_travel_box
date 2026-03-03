@@ -19,7 +19,7 @@ class AppBootstrapPage extends StatelessWidget {
         listener: (context, state) {
           state.whenOrNull(
             unauthorized: () => context.go(AppRoutes.login),
-            authorized: () => context.go(AppRoutes.trips),
+            authorized: (_) => context.go(AppRoutes.trips),
           );
         },
         builder: (context, state) {

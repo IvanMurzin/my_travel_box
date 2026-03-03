@@ -8,6 +8,7 @@ export 'tokens/ds_tokens.dart';
 export 'tokens/ds_typography.dart';
 export 'theme/ds_theme.dart';
 export 'theme/ds_theme_mode.dart';
+export 'theme/ds_theme_controller.dart';
 export 'components/ds_app_bar.dart';
 export 'components/ds_bottom_nav.dart';
 export 'components/ds_bottom_sheet.dart';

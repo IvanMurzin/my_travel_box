@@ -5,3 +5,12 @@ verify_jwt = false
 
 [functions.refresh_rates]
 verify_jwt = false
+
+[functions.me]
+verify_jwt = false
+
+[functions.profile_update]
+verify_jwt = false
+
+[functions.account_delete]
+verify_jwt = false

@@ -2,6 +2,13 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [[ -f "$SCRIPT_DIR/.env" ]]; then
+  set -a
+  source "$SCRIPT_DIR/.env"
+  set +a
+fi
+
 cd "$SCRIPT_DIR/supabase"
 
 if [[ -z "${SUPABASE_PROJECT_REF:-}" ]]; then
@@ -9,12 +16,15 @@ if [[ -z "${SUPABASE_PROJECT_REF:-}" ]]; then
   exit 1
 fi
 
-supabase login
 supabase link --project-ref "$SUPABASE_PROJECT_REF"
 supabase db push
-supabase functions deploy ping --no-verify-jwt
-supabase functions deploy refresh_rates --no-verify-jwt
 
 if [[ -n "${REFRESH_RATES_SECRET:-}" ]]; then
   supabase secrets set REFRESH_RATES_SECRET="$REFRESH_RATES_SECRET"
 fi
+
+supabase functions deploy ping --no-verify-jwt
+supabase functions deploy refresh_rates --no-verify-jwt
+supabase functions deploy me --no-verify-jwt
+supabase functions deploy profile_update --no-verify-jwt
+supabase functions deploy account_delete --no-verify-jwt

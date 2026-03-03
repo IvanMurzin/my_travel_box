@@ -1,16 +1,40 @@
 import 'package:go_router/go_router.dart';
+import 'package:my_travel_box/core/di/get_it.dart';
 import 'package:my_travel_box/core/routing/app_routes.dart';
+import 'package:my_travel_box/core/routing/auth_router_refresh_notifier.dart';
 import 'package:my_travel_box/core_ui/preview/ds_preview_page.dart';
 import 'package:my_travel_box/presentation/app/page/app_bootstrap_page.dart';
 import 'package:my_travel_box/presentation/app/page/app_shell_page.dart';
+import 'package:my_travel_box/presentation/auth/bloc/auth_cubit.dart';
+import 'package:my_travel_box/presentation/auth/bloc/auth_state.dart';
 import 'package:my_travel_box/presentation/auth/page/login_page.dart';
 import 'package:my_travel_box/presentation/auth/page/signup_page.dart';
 import 'package:my_travel_box/presentation/current/page/current_page.dart';
 import 'package:my_travel_box/presentation/profile/page/profile_page.dart';
 import 'package:my_travel_box/presentation/trips/page/trips_list_page.dart';
 
+final AuthCubit _authCubit = getIt<AuthCubit>();
+final AuthRouterRefreshNotifier _authRouterRefreshNotifier =
+    AuthRouterRefreshNotifier(_authCubit.stream);
+
 final appRouter = GoRouter(
   initialLocation: AppRoutes.root,
+  refreshListenable: _authRouterRefreshNotifier,
+  redirect: (context, state) {
+    final location = state.uri.path;
+    final isSplash =
+        location == AppRoutes.root || location == AppRoutes.bootstrap;
+    final isAuthFlow =
+        location == AppRoutes.login || location == AppRoutes.signup;
+    final isDesignSystem = location == AppRoutes.designSystem;
+
+    return switch (_authCubit.state) {
+      AuthLoading() => isSplash ? null : AppRoutes.bootstrap,
+      AuthUnauthenticated() =>
+        isAuthFlow || isDesignSystem ? null : AppRoutes.login,
+      AuthAuthenticated() => isSplash || isAuthFlow ? AppRoutes.trips : null,
+    };
+  },
   routes: [
     GoRoute(
       path: AppRoutes.root,

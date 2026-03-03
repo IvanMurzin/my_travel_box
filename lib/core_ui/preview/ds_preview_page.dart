@@ -72,7 +72,6 @@ class _DSPreviewPageState extends State<DSPreviewPage> {
         : _dynamicTextController.text.trim();
 
     return DSScaffold(
-      heroBackground: true,
       appBar: DSAppBar(
         title: l10n.dsPreviewTitle,
         actions: [

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:my_travel_box/core/di/get_it.dart';
 import 'package:my_travel_box/core/routing/app_routes.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
+import 'package:my_travel_box/presentation/auth/bloc/auth_cubit.dart';
 import 'package:my_travel_box/presentation/auth/bloc/login_cubit.dart';
 import 'package:my_travel_box/presentation/auth/bloc/login_state.dart';
 
@@ -45,9 +46,8 @@ class _LoginPageState extends State<LoginPage> {
             );
             context.read<LoginCubit>().clearFailure();
           }
-
           if (state.isSuccess) {
-            context.go(AppRoutes.root);
+            context.read<AuthCubit>().bootstrap(forceRefresh: true);
           }
         },
         child: DSScaffold(

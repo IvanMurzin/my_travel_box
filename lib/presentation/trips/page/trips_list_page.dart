@@ -15,7 +15,7 @@ class TripsListPage extends StatelessWidget {
             icon: Icons.luggage_outlined,
             title: 'Trips list placeholder',
             description:
-                'Trips feature modules will be connected in FEAT-0003.',
+                'Trips feature modules will be connected in the next feature.',
             primaryButtonLabel: 'Coming soon',
             onPrimaryPressed: () {},
           ),

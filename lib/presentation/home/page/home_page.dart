@@ -38,7 +38,6 @@ class HomePage extends StatelessWidget {
           ),
         ],
       ),
-      heroBackground: true,
       body: Center(
         child: SizedBox(
           width: 280,

@@ -14,3 +14,9 @@ verify_jwt = false
 
 [functions.account_delete]
 verify_jwt = false
+
+[functions.getCategories]
+verify_jwt = false
+
+[functions.getCurrencies]
+verify_jwt = false

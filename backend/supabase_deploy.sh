@@ -28,3 +28,5 @@ supabase functions deploy refresh_rates --no-verify-jwt
 supabase functions deploy me --no-verify-jwt
 supabase functions deploy profile_update --no-verify-jwt
 supabase functions deploy account_delete --no-verify-jwt
+supabase functions deploy getCategories --no-verify-jwt
+supabase functions deploy getCurrencies --no-verify-jwt

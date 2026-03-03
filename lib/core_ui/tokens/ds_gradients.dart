@@ -23,8 +23,8 @@ class DSGradients {
       colors: [Color(0xFFB54DFF), Color(0xFF4DA3FF)],
     ),
     hero: LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
+      begin: Alignment.bottomCenter,
+      end: Alignment.topCenter,
       colors: [Color(0x1F4DA3FF), Color(0x00121C38)],
     ),
   );
@@ -41,8 +41,8 @@ class DSGradients {
       colors: [Color(0xFFB54DFF), Color(0xFF4DA3FF)],
     ),
     hero: LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
+      begin: Alignment.bottomCenter,
+      end: Alignment.topCenter,
       colors: [Color(0x144DA3FF), Color(0x00FFFFFF)],
     ),
   );

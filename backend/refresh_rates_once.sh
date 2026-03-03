@@ -9,13 +9,11 @@ if [[ -f "$SCRIPT_DIR/.env" ]]; then
   set +a
 fi
 
-: "${SUPABASE_URL:?SUPABASE_URL is required}"
-: "${SUPABASE_ANON_KEY:?SUPABASE_ANON_KEY is required}"
+: "${SUPABASE_PROJECT_URL:?SUPABASE_PROJECT_URL is required}"
 : "${REFRESH_RATES_SECRET:?REFRESH_RATES_SECRET is required}"
 
 curl -sS -X POST \
-  "$SUPABASE_URL/functions/v1/refresh_rates" \
-  -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+  "$SUPABASE_PROJECT_URL/functions/v1/refresh_rates" \
   -H "x-refresh-secret: $REFRESH_RATES_SECRET" \
   -H "Content-Type: application/json" \
   -d '{}'

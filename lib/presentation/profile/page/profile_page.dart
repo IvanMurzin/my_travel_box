@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:my_travel_box/core/di/get_it.dart';
-import 'package:my_travel_box/core/routing/app_routes.dart';
 import 'package:my_travel_box/core/types/app_theme_mode.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
 import 'package:my_travel_box/domain/profile/entity/profile_entity.dart';
+import 'package:my_travel_box/presentation/auth/bloc/auth_cubit.dart';
+import 'package:my_travel_box/presentation/auth/bloc/auth_state.dart';
 import 'package:my_travel_box/presentation/profile/bloc/profile_cubit.dart';
+import 'package:my_travel_box/presentation/profile/bloc/profile_delete_cubit.dart';
+import 'package:my_travel_box/presentation/profile/bloc/profile_delete_state.dart';
 import 'package:my_travel_box/presentation/profile/bloc/profile_state.dart';
+import 'package:my_travel_box/presentation/profile/bloc/profile_update_cubit.dart';
+import 'package:my_travel_box/presentation/profile/bloc/profile_update_state.dart';
 import 'package:my_travel_box/presentation/profile/widget/edit_name_sheet.dart';
 import 'package:my_travel_box/presentation/profile/widget/profile_option_sheet.dart';
 
@@ -18,144 +22,166 @@ class ProfilePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
 
-    return BlocProvider(
-      create: (_) => getIt<ProfileCubit>()..load(),
-      child: BlocListener<ProfileCubit, ProfileState>(
-        listenWhen: (previous, current) {
-          return previous.errorMessage != current.errorMessage ||
-              previous.signedOut != current.signedOut;
-        },
-        listener: (context, state) {
-          if (state.errorMessage != null) {
-            DSSnackbar.show(
-              context,
-              message: state.errorMessage!,
-              tone: DSSnackbarTone.error,
-            );
-            context.read<ProfileCubit>().clearError();
-          }
-
-          if (state.signedOut) {
-            context.go(AppRoutes.root);
-          }
-        },
-        child: DSScaffold(
-          appBar: const DSAppBar(title: 'Profile'),
-          body: BlocBuilder<ProfileCubit, ProfileState>(
-            builder: (context, state) {
-              final profile = state.profile;
-
-              if (state.isLoading && profile == null) {
-                return const Center(child: DSLoading());
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => getIt<ProfileCubit>()),
+        BlocProvider(create: (_) => getIt<ProfileUpdateCubit>()),
+        BlocProvider(create: (_) => getIt<ProfileDeleteCubit>()),
+      ],
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<ProfileUpdateCubit, ProfileUpdateState>(
+            listener: (context, state) {
+              switch (state) {
+                case ProfileUpdateError(message: final message):
+                  DSSnackbar.show(
+                    context,
+                    message: message,
+                    tone: DSSnackbarTone.error,
+                  );
+                case ProfileUpdateSuccess():
+                  DSSnackbar.show(context, message: 'Profile updated');
+                default:
+                  break;
               }
-
-              if (profile == null) {
-                return Center(
-                  child: SizedBox(
-                    width: 360,
-                    child: DSEmptyState(
-                      icon: Icons.person_outline,
-                      title: 'Profile is unavailable',
-                      description: 'Unable to load profile data',
-                      primaryButtonLabel: 'Retry',
-                      onPrimaryPressed: () {
-                        context.read<ProfileCubit>().load();
-                      },
-                    ),
-                  ),
+            },
+          ),
+          BlocListener<ProfileDeleteCubit, ProfileDeleteState>(
+            listener: (context, state) {
+              if (state case ProfileDeleteError(message: final message)) {
+                DSSnackbar.show(
+                  context,
+                  message: message,
+                  tone: DSSnackbarTone.error,
                 );
               }
+            },
+          ),
+        ],
+        child: DSScaffold(
+          appBar: const DSAppBar(title: 'Profile'),
+          body: BlocBuilder<AuthCubit, AuthState>(
+            builder: (context, authState) {
+              return authState.when(
+                loading: () => const Center(child: DSLoading()),
+                unauthenticated: () => const Center(child: DSLoading()),
+                authenticated: (profile) {
+                  return BlocBuilder<ProfileCubit, ProfileState>(
+                    builder: (context, state) {
+                      final isUpdating =
+                          context.watch<ProfileUpdateCubit>().state
+                              is ProfileUpdateLoading;
+                      final isDeleting =
+                          context.watch<ProfileDeleteCubit>().state
+                              is ProfileDeleteLoading;
+                      final isBusy = isUpdating || isDeleting;
 
-              final isBusy = state.isUpdating || state.isDeleting;
-
-              return SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    DSCard(
-                      child: Column(
-                        children: [
-                          DSListItem(
-                            title: profile.name,
-                            subtitle: 'Name',
-                            trailing: Icon(
-                              Icons.edit_outlined,
-                              color: tokens.colors.textSecondary,
+                      return SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            DSCard(
+                              child: Column(
+                                children: [
+                                  DSListItem(
+                                    title: profile.name,
+                                    subtitle: 'Name',
+                                    trailing: Icon(
+                                      Icons.edit_outlined,
+                                      color: tokens.colors.textSecondary,
+                                    ),
+                                    onTap: isBusy
+                                        ? null
+                                        : () {
+                                            _openEditName(context, profile);
+                                          },
+                                  ),
+                                  Divider(
+                                    height: 1,
+                                    color: tokens.colors.divider,
+                                  ),
+                                  DSListItem(
+                                    title: profile.email,
+                                    subtitle: 'Email',
+                                  ),
+                                ],
+                              ),
                             ),
-                            onTap: isBusy
-                                ? null
-                                : () {
-                                    _openEditName(context, profile);
-                                  },
-                          ),
-                          Divider(height: 1, color: tokens.colors.divider),
-                          DSListItem(title: profile.email, subtitle: 'Email'),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: tokens.spacing.l),
-                    DSCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          DSSelectField(
-                            label: 'Theme',
-                            hintText: 'Select theme',
-                            value: _themeLabel(state.themeMode),
-                            onTap: isBusy
-                                ? null
-                                : () {
-                                    _openThemeMode(context, state.themeMode);
-                                  },
-                          ),
-                          SizedBox(height: tokens.spacing.s),
-                          DSSelectField(
-                            label: 'Language',
-                            hintText: 'Select language',
-                            value: _localeLabel(state.localeCode),
-                            onTap: isBusy
-                                ? null
-                                : () {
-                                    _openLocale(context, state.localeCode);
-                                  },
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: tokens.spacing.l),
-                    DSButton(
-                      label: 'Log out',
-                      variant: DSButtonVariant.secondary,
-                      onPressed: isBusy
-                          ? null
-                          : () {
-                              context.read<ProfileCubit>().signOut();
-                            },
-                    ),
-                    SizedBox(height: tokens.spacing.s),
-                    DSButton(
-                      label: 'Delete account',
-                      variant: DSButtonVariant.destructive,
-                      isLoading: state.isDeleting,
-                      onPressed: isBusy
-                          ? null
-                          : () {
-                              DSDialog.show<void>(
-                                context,
-                                title: 'Delete account?',
-                                description:
-                                    'Your profile will be marked as deleted and access will be removed.',
-                                confirmText: 'Delete',
-                                cancelText: 'Cancel',
-                                destructive: true,
-                                onConfirm: () {
-                                  context.read<ProfileCubit>().deleteAccount();
-                                },
-                              );
-                            },
-                    ),
-                  ],
-                ),
+                            SizedBox(height: tokens.spacing.l),
+                            DSCard(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  DSSelectField(
+                                    label: 'Theme',
+                                    hintText: 'Select theme',
+                                    value: _themeLabel(state.themeMode),
+                                    onTap: isBusy
+                                        ? null
+                                        : () {
+                                            _openThemeMode(
+                                              context,
+                                              state.themeMode,
+                                            );
+                                          },
+                                  ),
+                                  SizedBox(height: tokens.spacing.s),
+                                  DSSelectField(
+                                    label: 'Language',
+                                    hintText: 'Select language',
+                                    value: _localeLabel(state.localeCode),
+                                    onTap: isBusy
+                                        ? null
+                                        : () {
+                                            _openLocale(
+                                              context,
+                                              state.localeCode,
+                                            );
+                                          },
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: tokens.spacing.l),
+                            DSButton(
+                              label: 'Log out',
+                              variant: DSButtonVariant.secondary,
+                              onPressed: isBusy
+                                  ? null
+                                  : () {
+                                      context.read<AuthCubit>().signOut();
+                                    },
+                            ),
+                            SizedBox(height: tokens.spacing.s),
+                            DSButton(
+                              label: 'Delete account',
+                              variant: DSButtonVariant.destructive,
+                              isLoading: isDeleting,
+                              onPressed: isBusy
+                                  ? null
+                                  : () {
+                                      DSDialog.show<void>(
+                                        context,
+                                        title: 'Delete account?',
+                                        description:
+                                            'Your profile will be marked as deleted and access will be removed.',
+                                        confirmText: 'Delete',
+                                        cancelText: 'Cancel',
+                                        destructive: true,
+                                        onConfirm: () {
+                                          context
+                                              .read<ProfileDeleteCubit>()
+                                              .deleteAccount();
+                                        },
+                                      );
+                                    },
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                },
               );
             },
           ),
@@ -186,7 +212,7 @@ class ProfilePage extends StatelessWidget {
       return;
     }
 
-    context.read<ProfileCubit>().updateName(value);
+    context.read<ProfileUpdateCubit>().updateName(value);
   }
 
   Future<void> _openThemeMode(

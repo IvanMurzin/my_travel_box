@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
     }
 
     if (data == null || typeof data !== 'object' || Array.isArray(data)) {
-      throw new HttpError(500, 'server', 'Invalid tx create response');
+      throw new HttpError(500, 'server_error', 'Invalid tx create response');
     }
 
     const payload = data as Record<string, unknown>;
@@ -94,11 +94,11 @@ Deno.serve(async (req) => {
       typeof transaction !== 'object' ||
       Array.isArray(transaction)
     ) {
-      throw new HttpError(500, 'server', 'Invalid tx create transaction');
+      throw new HttpError(500, 'server_error', 'Invalid tx create transaction');
     }
 
     if (tripTotal == null || typeof tripTotal !== 'object' || Array.isArray(tripTotal)) {
-      throw new HttpError(500, 'server', 'Invalid tx create trip total');
+      throw new HttpError(500, 'server_error', 'Invalid tx create trip total');
     }
 
     return Response.json(ok({ transaction, tripTotal }, { requestId }), {

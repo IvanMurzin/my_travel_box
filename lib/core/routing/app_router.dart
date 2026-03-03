@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_travel_box/core/di/get_it.dart';
 import 'package:my_travel_box/core/routing/app_routes.dart';
@@ -19,6 +20,7 @@ import 'package:my_travel_box/presentation/trips/page/trips_list_page.dart';
 final AuthCubit _authCubit = getIt<AuthCubit>();
 final AuthRouterRefreshNotifier _authRouterRefreshNotifier =
     AuthRouterRefreshNotifier(_authCubit.stream);
+final bool _isDesignSystemEnabled = kDebugMode;
 
 final appRouter = GoRouter(
   initialLocation: AppRoutes.root,
@@ -29,10 +31,20 @@ final appRouter = GoRouter(
         location == AppRoutes.root || location == AppRoutes.bootstrap;
     final isAuthFlow =
         location == AppRoutes.login || location == AppRoutes.signup;
-    final isDesignSystem = location == AppRoutes.designSystem;
+    final isDesignSystem =
+        _isDesignSystemEnabled && location == AppRoutes.designSystem;
+
+    if (!_isDesignSystemEnabled && location == AppRoutes.designSystem) {
+      return switch (_authCubit.state) {
+        AuthLoading() || AuthBootstrapError() => AppRoutes.bootstrap,
+        AuthUnauthenticated() => AppRoutes.login,
+        AuthAuthenticated() => AppRoutes.trips,
+      };
+    }
 
     return switch (_authCubit.state) {
-      AuthLoading() => isSplash ? null : AppRoutes.bootstrap,
+      AuthLoading() ||
+      AuthBootstrapError() => isSplash ? null : AppRoutes.bootstrap,
       AuthUnauthenticated() =>
         isAuthFlow || isDesignSystem ? null : AppRoutes.login,
       AuthAuthenticated() => isSplash || isAuthFlow ? AppRoutes.trips : null,
@@ -121,10 +133,11 @@ final appRouter = GoRouter(
         ),
       ],
     ),
-    GoRoute(
-      path: AppRoutes.designSystem,
-      name: AppRoutes.designSystemName,
-      builder: (context, state) => const DSPreviewPage(),
-    ),
+    if (_isDesignSystemEnabled)
+      GoRoute(
+        path: AppRoutes.designSystem,
+        name: AppRoutes.designSystemName,
+        builder: (context, state) => const DSPreviewPage(),
+      ),
   ],
 );

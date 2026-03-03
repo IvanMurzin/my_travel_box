@@ -5,6 +5,7 @@ import 'package:my_travel_box/core/di/get_it.dart';
 import 'package:my_travel_box/core/routing/app_routes.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
 import 'package:my_travel_box/presentation/auth/bloc/auth_cubit.dart';
+import 'package:my_travel_box/presentation/auth/bloc/auth_state.dart';
 import 'package:my_travel_box/presentation/auth/bloc/login_cubit.dart';
 import 'package:my_travel_box/presentation/auth/bloc/login_state.dart';
 
@@ -20,6 +21,17 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController _passwordController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      _handleAuthNotice(context.read<AuthCubit>().state);
+    });
+  }
+
+  @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
@@ -32,24 +44,44 @@ class _LoginPageState extends State<LoginPage> {
 
     return BlocProvider(
       create: (_) => getIt<LoginCubit>(),
-      child: BlocListener<LoginCubit, LoginState>(
-        listenWhen: (previous, current) {
-          return previous.failureMessage != current.failureMessage ||
-              previous.isSuccess != current.isSuccess;
-        },
-        listener: (context, state) {
-          if (state.failureMessage != null) {
-            DSSnackbar.show(
-              context,
-              message: state.failureMessage!,
-              tone: DSSnackbarTone.error,
-            );
-            context.read<LoginCubit>().clearFailure();
-          }
-          if (state.isSuccess) {
-            context.read<AuthCubit>().bootstrap(forceRefresh: true);
-          }
-        },
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<AuthCubit, AuthState>(
+            listenWhen: (previous, current) {
+              final previousMessage = previous.maybeMap(
+                unauthenticated: (value) => value.noticeMessage,
+                orElse: () => null,
+              );
+              final currentMessage = current.maybeMap(
+                unauthenticated: (value) => value.noticeMessage,
+                orElse: () => null,
+              );
+              return previousMessage != currentMessage;
+            },
+            listener: (context, state) {
+              _handleAuthNotice(state);
+            },
+          ),
+          BlocListener<LoginCubit, LoginState>(
+            listenWhen: (previous, current) {
+              return previous.failureMessage != current.failureMessage ||
+                  previous.isSuccess != current.isSuccess;
+            },
+            listener: (context, state) {
+              if (state.failureMessage != null) {
+                DSSnackbar.show(
+                  context,
+                  message: state.failureMessage!,
+                  tone: DSSnackbarTone.error,
+                );
+                context.read<LoginCubit>().clearFailure();
+              }
+              if (state.isSuccess) {
+                context.read<AuthCubit>().bootstrap(forceRefresh: true);
+              }
+            },
+          ),
+        ],
         child: DSScaffold(
           appBar: const DSAppBar(title: 'Login'),
           body: Center(
@@ -145,5 +177,18 @@ class _LoginPageState extends State<LoginPage> {
         ),
       ),
     );
+  }
+
+  void _handleAuthNotice(AuthState state) {
+    final message = state.maybeMap(
+      unauthenticated: (value) => value.noticeMessage,
+      orElse: () => null,
+    );
+    if (message == null || message.isEmpty || !mounted) {
+      return;
+    }
+
+    DSSnackbar.show(context, message: message);
+    context.read<AuthCubit>().clearNoticeMessage();
   }
 }

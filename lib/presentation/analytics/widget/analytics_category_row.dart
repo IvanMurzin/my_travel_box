@@ -65,7 +65,7 @@ class _AnalyticsProgressBar extends StatelessWidget {
               height: 8,
               decoration: BoxDecoration(
                 color: tokens.colors.surfaceAlt,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: tokens.radii.l,
                 border: Border.all(color: tokens.colors.borderSubtle),
               ),
             ),
@@ -74,7 +74,7 @@ class _AnalyticsProgressBar extends StatelessWidget {
               height: 8,
               decoration: BoxDecoration(
                 gradient: tokens.gradients.primary,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: tokens.radii.l,
               ),
             ),
           ],

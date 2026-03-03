@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
     }
 
     if (data == null || typeof data !== 'object' || Array.isArray(data)) {
-      throw new HttpError(500, 'server', 'Invalid tx update response');
+      throw new HttpError(500, 'server_error', 'Invalid tx update response');
     }
 
     const payload = data as Record<string, unknown>;
@@ -100,11 +100,11 @@ Deno.serve(async (req) => {
       typeof transaction !== 'object' ||
       Array.isArray(transaction)
     ) {
-      throw new HttpError(500, 'server', 'Invalid tx update transaction');
+      throw new HttpError(500, 'server_error', 'Invalid tx update transaction');
     }
 
     if (tripTotal == null || typeof tripTotal !== 'object' || Array.isArray(tripTotal)) {
-      throw new HttpError(500, 'server', 'Invalid tx update trip total');
+      throw new HttpError(500, 'server_error', 'Invalid tx update trip total');
     }
 
     return Response.json(ok({ transaction, tripTotal }, { requestId }), {

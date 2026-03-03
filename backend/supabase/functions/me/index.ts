@@ -15,11 +15,11 @@ Deno.serve(async (req) => {
     });
 
     if (error != null) {
-      throw new HttpError(500, 'server', error.message);
+      throw new HttpError(500, 'server_error', error.message);
     }
 
     if (data == null || typeof data !== 'object') {
-      throw new HttpError(500, 'server', 'Invalid profile response');
+      throw new HttpError(500, 'server_error', 'Invalid profile response');
     }
 
     return Response.json(

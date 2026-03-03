@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:my_travel_box/core/utils/app_dates.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
 import 'package:my_travel_box/domain/analytics/entity/analytics_summary_entity.dart';
 import 'package:my_travel_box/presentation/analytics/bloc/analytics_cubit.dart';
@@ -79,13 +80,13 @@ class AnalyticsTab extends StatelessWidget {
     }
 
     final now = DateTime.now();
-    final start = state.from ?? now.subtract(const Duration(days: 7));
+    final start = state.from ?? AppDates.subtractDays(now, 7);
     final end = state.to ?? now;
 
     final picked = await showDateRangePicker(
       context: context,
-      firstDate: now.subtract(const Duration(days: 3650)),
-      lastDate: now.add(const Duration(days: 3650)),
+      firstDate: AppDates.pickerFirstDate(now),
+      lastDate: AppDates.pickerLastDate(now),
       initialDateRange: DateTimeRange(start: start, end: end),
     );
 

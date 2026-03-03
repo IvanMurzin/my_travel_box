@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:my_travel_box/core/config/app_durations.dart';
 import 'package:my_travel_box/core/logger/app_logger.dart';
 import 'package:my_travel_box/domain/meta/entity/category_entity.dart';
 import 'package:my_travel_box/domain/meta/entity/currency_entity.dart';
@@ -126,7 +127,9 @@ class MetaCubit extends Cubit<MetaState> {
 
   void _startCurrenciesTimer() {
     _currenciesTimer?.cancel();
-    _currenciesTimer = Timer.periodic(const Duration(minutes: 1), (_) async {
+    _currenciesTimer = Timer.periodic(AppDurations.metaRefreshInterval, (
+      _,
+    ) async {
       try {
         await refreshCurrencies();
       } catch (error, stackTrace) {

@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:my_travel_box/core/config/app_durations.dart';
 import 'package:my_travel_box/core/logger/app_logger.dart';
+import 'package:my_travel_box/core/types/app_error_code.dart';
 import 'package:my_travel_box/core/types/result.dart';
 import 'package:my_travel_box/domain/auth/repository/i_auth_repository.dart';
 import 'package:my_travel_box/domain/profile/entity/profile_entity.dart';
@@ -52,13 +54,16 @@ class AuthCubit extends Cubit<AuthState> {
       }
 
       final result = await _profileRepository.me().timeout(
-        const Duration(seconds: 20),
+        AppDurations.authBootstrapTimeout,
       );
 
       switch (result) {
         case Success<ProfileEntity>(value: final profile):
           if (profile.isDeleted) {
-            await _setUnauthenticated(clearSession: true);
+            await _setUnauthenticated(
+              clearSession: true,
+              noticeMessage: 'Аккаунт удален',
+            );
             return;
           }
           emit(AuthState.authenticated(profile));
@@ -67,6 +72,18 @@ class AuthCubit extends Cubit<AuthState> {
             'auth_bootstrap_profile_failed',
             context: {'message': failure.message, 'code': failure.codeValue},
           );
+
+          if (_shouldShowBootstrapError(failure.code)) {
+            emit(
+              AuthState.bootstrapError(
+                message: failure.message.isEmpty
+                    ? 'Не удалось подключиться. Проверьте интернет и повторите.'
+                    : failure.message,
+              ),
+            );
+            return;
+          }
+
           await _setUnauthenticated(clearSession: true);
       }
     } on TimeoutException catch (error, stackTrace) {
@@ -75,14 +92,22 @@ class AuthCubit extends Cubit<AuthState> {
         error: error,
         stackTrace: stackTrace,
       );
-      await _setUnauthenticated(clearSession: true);
+      emit(
+        const AuthState.bootstrapError(
+          message: 'Не удалось подключиться. Проверьте интернет и повторите.',
+        ),
+      );
     } catch (error, stackTrace) {
       _logger.error(
         'auth_bootstrap_failed',
         error: error,
         stackTrace: stackTrace,
       );
-      await _setUnauthenticated(clearSession: true);
+      emit(
+        const AuthState.bootstrapError(
+          message: 'Ошибка запуска. Повторите попытку.',
+        ),
+      );
     } finally {
       _isBootstrapping = false;
     }
@@ -111,11 +136,29 @@ class AuthCubit extends Cubit<AuthState> {
     emit(AuthState.authenticated(profile));
   }
 
-  Future<void> _setUnauthenticated({required bool clearSession}) async {
+  void clearNoticeMessage() {
+    final current = state;
+    if (current is! AuthUnauthenticated || current.noticeMessage == null) {
+      return;
+    }
+
+    emit(const AuthState.unauthenticated());
+  }
+
+  bool _shouldShowBootstrapError(AppErrorCode code) {
+    return code == AppErrorCode.network ||
+        code == AppErrorCode.server ||
+        code == AppErrorCode.unexpected;
+  }
+
+  Future<void> _setUnauthenticated({
+    required bool clearSession,
+    String? noticeMessage,
+  }) async {
     if (clearSession) {
       await _authRepository.signOut();
     }
 
-    emit(const AuthState.unauthenticated());
+    emit(AuthState.unauthenticated(noticeMessage: noticeMessage));
   }
 }

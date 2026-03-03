@@ -39,8 +39,9 @@ class SupabaseService {
     _logger.info(
       'edge_request',
       context: {
-        'function': functionName,
+        'functionName': functionName,
         'method': method.name.toUpperCase(),
+        'status': 'request_started',
         'requestId': requestId,
         'hasQuery': query?.isNotEmpty ?? false,
         'hasBody': body != null,
@@ -63,8 +64,9 @@ class SupabaseService {
       _logger.info(
         'edge_response',
         context: {
-          'function': functionName,
+          'functionName': functionName,
           'method': method.name.toUpperCase(),
+          'status': 'response_received',
           'statusCode': statusCode,
           'requestId': requestId,
         },
@@ -123,8 +125,9 @@ class SupabaseService {
         error: error,
         stackTrace: stackTrace,
         context: {
-          'function': functionName,
+          'functionName': functionName,
           'method': method.name.toUpperCase(),
+          'status': 'timeout',
           'requestId': requestId,
         },
       );
@@ -137,8 +140,9 @@ class SupabaseService {
         error: error,
         stackTrace: stackTrace,
         context: {
-          'function': functionName,
+          'functionName': functionName,
           'method': method.name.toUpperCase(),
+          'status': 'network_error',
           'requestId': requestId,
         },
       );
@@ -153,8 +157,9 @@ class SupabaseService {
         error: error,
         stackTrace: stackTrace,
         context: {
-          'function': functionName,
+          'functionName': functionName,
           'method': method.name.toUpperCase(),
+          'status': 'exception',
           'statusCode': statusCode,
           'requestId': requestId,
         },

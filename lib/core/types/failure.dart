@@ -100,6 +100,13 @@ class Failure {
     if (normalizedCode == AppErrorCode.server.value) {
       return Failure.server(message);
     }
+    if (normalizedCode == 'server_error' ||
+        normalizedCode == 'upstream_error') {
+      return Failure.server(message);
+    }
+    if (normalizedCode == 'invalid_secret') {
+      return Failure.unauthorized(message);
+    }
     if (statusCode != null) {
       return Failure.fromStatusCode(statusCode, message: message);
     }

@@ -7,7 +7,11 @@ part 'auth_state.freezed.dart';
 sealed class AuthState with _$AuthState {
   const factory AuthState.loading() = AuthLoading;
 
-  const factory AuthState.unauthenticated() = AuthUnauthenticated;
+  const factory AuthState.bootstrapError({required String message}) =
+      AuthBootstrapError;
+
+  const factory AuthState.unauthenticated({String? noticeMessage}) =
+      AuthUnauthenticated;
 
   const factory AuthState.authenticated(ProfileEntity profile) =
       AuthAuthenticated;

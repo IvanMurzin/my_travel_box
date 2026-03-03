@@ -9,24 +9,40 @@ if [[ -f "$SCRIPT_DIR/.env" ]]; then
   set +a
 fi
 
-cd "$SCRIPT_DIR/supabase"
+: "${SUPABASE_PROJECT_REF:?SUPABASE_PROJECT_REF is required}"
 
-if [[ -z "${SUPABASE_PROJECT_REF:-}" ]]; then
-  echo "SUPABASE_PROJECT_REF is required"
-  exit 1
-fi
+cd "$SCRIPT_DIR/supabase"
 
 supabase link --project-ref "$SUPABASE_PROJECT_REF"
 supabase db push
 
+secret_args=()
 if [[ -n "${REFRESH_RATES_SECRET:-}" ]]; then
-  supabase secrets set REFRESH_RATES_SECRET="$REFRESH_RATES_SECRET"
+  secret_args+=("REFRESH_RATES_SECRET=$REFRESH_RATES_SECRET")
+fi
+if [[ -n "${OPENEXCHANGERATES_APP_ID:-}" ]]; then
+  secret_args+=("OPENEXCHANGERATES_APP_ID=$OPENEXCHANGERATES_APP_ID")
 fi
 
-supabase functions deploy ping --no-verify-jwt
-supabase functions deploy refresh_rates --no-verify-jwt
-supabase functions deploy me --no-verify-jwt
-supabase functions deploy profile_update --no-verify-jwt
-supabase functions deploy account_delete --no-verify-jwt
-supabase functions deploy getCategories --no-verify-jwt
-supabase functions deploy getCurrencies --no-verify-jwt
+if (( ${#secret_args[@]} > 0 )); then
+  supabase secrets set "${secret_args[@]}"
+fi
+
+mapfile -t function_names < <(
+  find functions -mindepth 1 -maxdepth 1 -type d \
+    -exec basename {} \; \
+    | grep -v '^_shared$' \
+    | sort
+)
+
+for function_name in "${function_names[@]}"; do
+  supabase functions deploy "$function_name"
+done
+
+echo
+echo "Deploy checklist"
+echo "- Verify secrets: REFRESH_RATES_SECRET, OPENEXCHANGERATES_APP_ID"
+echo "- Verify OAuth providers are configured in Supabase Auth"
+echo "- Configure pg_cron for refresh_rates (hourly)"
+echo "- Run backend/refresh_rates_once.sh to warm currencies"
+echo "- Verify functions/v1/getCurrencies returns sorted items"

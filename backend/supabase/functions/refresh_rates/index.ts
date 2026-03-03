@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
 
     const appId = Deno.env.get('OPENEXCHANGERATES_APP_ID') ?? '';
     if (appId.length == 0) {
-      throw new HttpError(500, 'server', 'Missing OPENEXCHANGERATES_APP_ID');
+      throw new HttpError(500, 'server_error', 'Missing OPENEXCHANGERATES_APP_ID');
     }
 
     const latestUrl =
@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
     ]);
 
     if (latestData == null || typeof latestData !== 'object' || Array.isArray(latestData)) {
-      throw new HttpError(502, 'server', 'Invalid latest rates payload');
+      throw new HttpError(502, 'upstream_error', 'Invalid latest rates payload');
     }
 
     const latestRatesRaw = (latestData as Record<string, unknown>).rates;
@@ -93,12 +93,12 @@ Deno.serve(async (req) => {
       typeof latestRatesRaw !== 'object' ||
       Array.isArray(latestRatesRaw)
     ) {
-      throw new HttpError(502, 'server', 'Missing rates in latest payload');
+      throw new HttpError(502, 'upstream_error', 'Missing rates in latest payload');
     }
 
     const ratesByCode = normalizeRates(latestRatesRaw);
     if (ratesByCode.size == 0) {
-      throw new HttpError(502, 'server', 'No valid rates in latest payload');
+      throw new HttpError(502, 'upstream_error', 'No valid rates in latest payload');
     }
 
     const namesByCode = normalizeCurrencyNames(currencyNameMap);
@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
     });
 
     if (error != null) {
-      throw new HttpError(500, 'server', (error as RpcError).message);
+      throw new HttpError(500, 'server_error', (error as RpcError).message);
     }
 
     const updated = parseUpdatedCount(data as RpcUpsertResponse | null);
@@ -136,7 +136,7 @@ async function fetchJson(url: string): Promise<unknown> {
   if (!response.ok) {
     throw new HttpError(
       502,
-      'server',
+      'upstream_error',
       `OpenExchangeRates request failed with status ${response.status}`,
     );
   }
@@ -200,13 +200,13 @@ function buildCurrencyRows(
   return sortedCodes.map((code) => {
     const rateFromApi = ratesByCode.get(code);
     if (rateFromApi == null) {
-      throw new HttpError(500, 'server', `Rate missing for ${code}`);
+      throw new HttpError(500, 'server_error', `Rate missing for ${code}`);
     }
 
     const usdRateNum = 1 / rateFromApi;
     const rank = POPULAR_RANK_BY_CODE.get(code) ?? otherRankByCode.get(code);
     if (rank == null) {
-      throw new HttpError(500, 'server', `Rank missing for ${code}`);
+      throw new HttpError(500, 'server_error', `Rank missing for ${code}`);
     }
 
     return {
@@ -221,12 +221,12 @@ function buildCurrencyRows(
 
 function parseUpdatedCount(data: RpcUpsertResponse | null): number {
   if (data == null || typeof data !== 'object') {
-    throw new HttpError(500, 'server', 'Invalid rpc_upsert_currencies response');
+    throw new HttpError(500, 'server_error', 'Invalid rpc_upsert_currencies response');
   }
 
   const okValue = data.ok;
   if (okValue !== true) {
-    throw new HttpError(500, 'server', 'rpc_upsert_currencies returned ok=false');
+    throw new HttpError(500, 'server_error', 'rpc_upsert_currencies returned ok=false');
   }
 
   const countValue = data.count;
@@ -241,7 +241,7 @@ function parseUpdatedCount(data: RpcUpsertResponse | null): number {
     }
   }
 
-  throw new HttpError(500, 'server', 'rpc_upsert_currencies missing count');
+  throw new HttpError(500, 'server_error', 'rpc_upsert_currencies missing count');
 }
 
 function isIsoCurrencyCode(code: string): boolean {
@@ -250,7 +250,7 @@ function isIsoCurrencyCode(code: string): boolean {
 
 function toDecimalString(value: number): string {
   if (!Number.isFinite(value) || value <= 0) {
-    throw new HttpError(500, 'server', 'Invalid usd_rate value');
+    throw new HttpError(500, 'server_error', 'Invalid usd_rate value');
   }
 
   const fixed = value.toFixed(18);

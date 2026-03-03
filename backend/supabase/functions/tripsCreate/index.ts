@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
     }
 
     if (data == null || typeof data !== 'object' || Array.isArray(data)) {
-      throw new HttpError(500, 'server', 'Invalid trips create response');
+      throw new HttpError(500, 'server_error', 'Invalid trips create response');
     }
 
     return Response.json(ok(data as Record<string, unknown>, { requestId }), {

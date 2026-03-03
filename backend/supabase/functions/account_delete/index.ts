@@ -15,16 +15,16 @@ Deno.serve(async (req) => {
     });
 
     if (error != null) {
-      throw new HttpError(500, 'server', error.message);
+      throw new HttpError(500, 'server_error', error.message);
     }
 
     if (data == null || typeof data !== 'object') {
-      throw new HttpError(500, 'server', 'Invalid delete response');
+      throw new HttpError(500, 'server_error', 'Invalid delete response');
     }
 
     const { error: deleteError } = await client.auth.admin.deleteUser(userId);
     if (deleteError != null) {
-      throw new HttpError(500, 'server', deleteError.message);
+      throw new HttpError(500, 'server_error', deleteError.message);
     }
 
     return Response.json(ok({ ok: true }, { requestId }), {

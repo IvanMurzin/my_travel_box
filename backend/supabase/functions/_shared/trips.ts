@@ -82,5 +82,5 @@ export function mapTripsRpcError(message: string): HttpError {
     return new HttpError(404, 'not_found', 'Not found');
   }
 
-  return new HttpError(500, 'server', message);
+  return new HttpError(500, 'server_error', message);
 }

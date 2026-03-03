@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:my_travel_box/core/utils/app_dates.dart';
 import 'package:my_travel_box/core/types/result.dart';
 import 'package:my_travel_box/domain/analytics/entity/analytics_summary_entity.dart';
 import 'package:my_travel_box/domain/analytics/repository/i_analytics_repository.dart';
@@ -149,9 +150,9 @@ class AnalyticsCubit extends Cubit<AnalyticsState> {
   ) {
     switch (preset) {
       case AnalyticsPreset.last7:
-        return (now.subtract(const Duration(days: 7)), now);
+        return (AppDates.subtractDays(now, 7), now);
       case AnalyticsPreset.last30:
-        return (now.subtract(const Duration(days: 30)), now);
+        return (AppDates.subtractDays(now, 30), now);
       case AnalyticsPreset.all:
       case AnalyticsPreset.custom:
         return (null, null);

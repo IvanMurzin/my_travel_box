@@ -72,7 +72,8 @@ class ProfilePage extends StatelessWidget {
             builder: (context, authState) {
               return authState.when(
                 loading: () => const Center(child: DSLoading()),
-                unauthenticated: () => const Center(child: DSLoading()),
+                bootstrapError: (_) => const Center(child: DSLoading()),
+                unauthenticated: (_) => const Center(child: DSLoading()),
                 authenticated: (profile) {
                   return BlocBuilder<ProfileCubit, ProfileState>(
                     builder: (context, state) {

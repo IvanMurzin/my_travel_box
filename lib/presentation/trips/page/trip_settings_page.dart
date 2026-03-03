@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:my_travel_box/core/di/get_it.dart';
+import 'package:my_travel_box/core/utils/app_dates.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
 import 'package:my_travel_box/domain/meta/entity/currency_entity.dart';
 import 'package:my_travel_box/domain/trips/entity/update_trip_input.dart';
@@ -190,14 +191,11 @@ class _TripSettingsViewState extends State<_TripSettingsView> {
                                 hintText: 'Не выбраны',
                                 value: _datesLabel,
                                 onTap: () async {
+                                  final now = DateTime.now();
                                   final pickedRange = await showDateRangePicker(
                                     context: context,
-                                    firstDate: DateTime.now().subtract(
-                                      const Duration(days: 3650),
-                                    ),
-                                    lastDate: DateTime.now().add(
-                                      const Duration(days: 3650),
-                                    ),
+                                    firstDate: AppDates.pickerFirstDate(now),
+                                    lastDate: AppDates.pickerLastDate(now),
                                     initialDateRange:
                                         _startsAt == null || _endsAt == null
                                         ? null

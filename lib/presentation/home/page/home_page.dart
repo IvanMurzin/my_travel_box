@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_travel_box/core/di/get_it.dart';
@@ -39,13 +40,18 @@ class HomePage extends StatelessWidget {
         ],
       ),
       body: Center(
-        child: SizedBox(
-          width: 280,
-          child: DSButton(
-            label: l10n.homeOpenDesignSystem,
-            onPressed: () => context.go(AppRoutes.designSystem),
-          ),
-        ),
+        child: kDebugMode
+            ? SizedBox(
+                width: 280,
+                child: DSButton(
+                  label: l10n.homeOpenDesignSystem,
+                  onPressed: () => context.go(AppRoutes.designSystem),
+                ),
+              )
+            : SizedBox(
+                width: 280,
+                child: Text(l10n.homeTitle, textAlign: TextAlign.center),
+              ),
       ),
     );
   }

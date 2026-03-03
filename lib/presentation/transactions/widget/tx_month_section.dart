@@ -18,10 +18,9 @@ class TxMonthSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: tokens.spacing.s),
-          child: Text(title, style: tokens.typography.h2),
-        ),
+        SizedBox(height: tokens.spacing.s),
+        Text(title, style: tokens.typography.h2),
+        SizedBox(height: tokens.spacing.s),
         for (var index = 0; index < children.length; index++) ...[
           children[index],
           if (index < children.length - 1) SizedBox(height: tokens.spacing.s),

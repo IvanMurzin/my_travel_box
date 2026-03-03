@@ -15,16 +15,16 @@ Deno.serve(async (req) => {
     });
 
     if (error != null) {
-      throw new HttpError(500, 'server', error.message);
+      throw new HttpError(500, 'server_error', error.message);
     }
 
     if (data == null || typeof data !== 'object' || Array.isArray(data)) {
-      throw new HttpError(500, 'server', 'Invalid currencies response');
+      throw new HttpError(500, 'server_error', 'Invalid currencies response');
     }
 
     const items = (data as Record<string, unknown>).items;
     if (!Array.isArray(items)) {
-      throw new HttpError(500, 'server', 'Missing currencies items');
+      throw new HttpError(500, 'server_error', 'Missing currencies items');
     }
 
     return Response.json(ok({ items }, { requestId }), {

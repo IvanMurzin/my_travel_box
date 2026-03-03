@@ -61,13 +61,13 @@ Deno.serve(async (req) => {
     }
 
     if (data == null || typeof data !== 'object' || Array.isArray(data)) {
-      throw new HttpError(500, 'server', 'Invalid tx list response');
+      throw new HttpError(500, 'server_error', 'Invalid tx list response');
     }
 
     const payload = data as Record<string, unknown>;
     const items = payload.items;
     if (!Array.isArray(items)) {
-      throw new HttpError(500, 'server', 'Invalid tx list items');
+      throw new HttpError(500, 'server_error', 'Invalid tx list items');
     }
 
     const nextOccurredAtRaw = payload.next_cursor_occurred_at;

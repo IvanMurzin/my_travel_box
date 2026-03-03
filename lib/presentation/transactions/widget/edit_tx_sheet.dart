@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:my_travel_box/core/types/decimal.dart';
+import 'package:my_travel_box/core/utils/app_dates.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
 import 'package:my_travel_box/domain/meta/entity/category_entity.dart';
 import 'package:my_travel_box/domain/meta/entity/currency_entity.dart';
@@ -204,10 +205,11 @@ class _EditTxSheetState extends State<EditTxSheet> {
             hintText: 'Выберите дату',
             value: _dateLabel,
             onTap: () async {
+              final now = DateTime.now();
               final picked = await showDatePicker(
                 context: context,
-                firstDate: DateTime.now().subtract(const Duration(days: 3650)),
-                lastDate: DateTime.now().add(const Duration(days: 3650)),
+                firstDate: AppDates.pickerFirstDate(now),
+                lastDate: AppDates.pickerLastDate(now),
                 initialDate: _occurredAt,
               );
 

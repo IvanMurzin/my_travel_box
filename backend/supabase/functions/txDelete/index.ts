@@ -34,17 +34,17 @@ Deno.serve(async (req) => {
     }
 
     if (data == null || typeof data !== 'object' || Array.isArray(data)) {
-      throw new HttpError(500, 'server', 'Invalid tx delete response');
+      throw new HttpError(500, 'server_error', 'Invalid tx delete response');
     }
 
     const payload = data as Record<string, unknown>;
     if (payload.ok !== true) {
-      throw new HttpError(500, 'server', 'Invalid tx delete payload');
+      throw new HttpError(500, 'server_error', 'Invalid tx delete payload');
     }
 
     const tripTotal = payload.trip_total ?? payload.tripTotal;
     if (tripTotal == null || typeof tripTotal !== 'object' || Array.isArray(tripTotal)) {
-      throw new HttpError(500, 'server', 'Invalid tx delete trip total');
+      throw new HttpError(500, 'server_error', 'Invalid tx delete trip total');
     }
 
     return Response.json(ok({ ok: true, tripTotal }, { requestId }), {

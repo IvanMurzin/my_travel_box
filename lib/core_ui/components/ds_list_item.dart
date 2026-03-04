@@ -10,6 +10,7 @@ class DSListItem extends StatelessWidget {
     this.leading,
     this.trailing,
     this.onTap,
+    this.compact = false,
   });
 
   final String title;
@@ -17,10 +18,13 @@ class DSListItem extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onTap;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
+    final titleStyle = compact ? tokens.typography.body : tokens.typography.h2;
+    final verticalPadding = compact ? tokens.spacing.xs : tokens.spacing.s;
 
     return Material(
       color: Colors.transparent,
@@ -29,8 +33,8 @@ class DSListItem extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: tokens.spacing.l,
-            vertical: tokens.spacing.m,
+            horizontal: tokens.spacing.m,
+            vertical: verticalPadding,
           ),
           child: Row(
             children: [
@@ -42,7 +46,7 @@ class DSListItem extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: tokens.typography.h2),
+                    Text(title, style: titleStyle),
                     if (subtitle != null) ...[
                       SizedBox(height: tokens.spacing.xs),
                       Text(subtitle!, style: tokens.typography.caption),

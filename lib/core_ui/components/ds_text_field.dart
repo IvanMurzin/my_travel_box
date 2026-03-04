@@ -19,6 +19,7 @@ class DSTextField extends StatelessWidget {
     this.autofillHints,
     this.variant = DSTextFieldVariant.standard,
     this.onChanged,
+    this.suffixIcon,
   });
 
   final TextEditingController? controller;
@@ -33,6 +34,7 @@ class DSTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final DSTextFieldVariant variant;
   final ValueChanged<String>? onChanged;
+  final Widget? suffixIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -61,9 +63,10 @@ class DSTextField extends StatelessWidget {
         prefixIcon: variant == DSTextFieldVariant.search
             ? Icon(Icons.search, color: tokens.colors.textTertiary)
             : null,
+        suffixIcon: suffixIcon,
         contentPadding: EdgeInsets.symmetric(
-          horizontal: tokens.spacing.l,
-          vertical: tokens.spacing.m,
+          horizontal: tokens.spacing.m,
+          vertical: tokens.spacing.s,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: tokens.radii.m,

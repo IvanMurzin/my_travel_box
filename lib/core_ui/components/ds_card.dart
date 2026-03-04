@@ -36,19 +36,21 @@ class DSCard extends StatelessWidget {
         child: Stack(
           children: [
             Padding(
-              padding: contentPadding ?? EdgeInsets.all(tokens.spacing.xl),
+              padding: contentPadding ?? EdgeInsets.all(tokens.spacing.l),
               child: child,
             ),
             if (variant == DSCardVariant.highlight)
               Positioned(
-                left: tokens.spacing.l,
-                right: tokens.spacing.l,
+                left: 0,
+                right: 0,
                 bottom: 0,
                 child: Container(
                   height: 2,
                   decoration: BoxDecoration(
                     gradient: tokens.gradients.primary,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.vertical(
+                      bottom: tokens.radii.m.bottomLeft,
+                    ),
                   ),
                 ),
               ),

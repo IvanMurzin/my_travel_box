@@ -96,7 +96,8 @@ class _CurrentView extends StatelessWidget {
                   child: DSEmptyState(
                     icon: Icons.wallet_travel_outlined,
                     title: 'Нет активного путешествия',
-                    description: 'Создайте новое или присоединитесь по коду.',
+                    description:
+                        'Создайте путешествие или присоединитесь по коду.',
                     primaryButtonLabel: 'Создать путешествие',
                     onPrimaryPressed: () {
                       _handleCreate(context);

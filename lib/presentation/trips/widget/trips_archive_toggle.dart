@@ -15,18 +15,22 @@ class TripsArchiveToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
 
-    return Row(
-      children: [
-        Text('Показать архивные', style: tokens.typography.caption),
-        SizedBox(width: tokens.spacing.s),
-        DSChip(
-          label: includeArchived ? 'Включено' : 'Выключено',
-          selected: includeArchived,
-          onTap: () {
-            onChanged(!includeArchived);
-          },
-        ),
-      ],
+    return DSListItem(
+      compact: true,
+      leading: Icon(
+        Icons.archive_outlined,
+        size: tokens.spacing.l,
+        color: tokens.colors.textSecondary,
+      ),
+      title: 'Показать архивные',
+      trailing: Switch.adaptive(
+        value: includeArchived,
+        onChanged: onChanged,
+        activeThumbColor: tokens.colors.accentA,
+      ),
+      onTap: () {
+        onChanged(!includeArchived);
+      },
     );
   }
 }

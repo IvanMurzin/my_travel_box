@@ -8,6 +8,7 @@ import 'package:my_travel_box/presentation/auth/bloc/auth_cubit.dart';
 import 'package:my_travel_box/presentation/auth/bloc/auth_state.dart';
 import 'package:my_travel_box/presentation/auth/bloc/login_cubit.dart';
 import 'package:my_travel_box/presentation/auth/bloc/login_state.dart';
+import 'package:my_travel_box/presentation/auth/widget/auth_brand_header.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -19,6 +20,8 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+
+  bool _isPasswordVisible = false;
 
   @override
   void initState() {
@@ -83,91 +86,126 @@ class _LoginPageState extends State<LoginPage> {
           ),
         ],
         child: DSScaffold(
-          appBar: const DSAppBar(title: 'Вход'),
-          body: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: BlocBuilder<LoginCubit, LoginState>(
-                builder: (context, state) {
-                  return SingleChildScrollView(
-                    child: DSCard(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text('Вход в аккаунт', style: tokens.typography.h1),
-                          SizedBox(height: tokens.spacing.l),
-                          DSTextField(
-                            controller: _emailController,
-                            hintText: 'Email',
-                            errorText: state.emailError,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            autocorrect: false,
-                            autofillHints: const [AutofillHints.email],
-                            onChanged: context.read<LoginCubit>().setEmail,
-                          ),
-                          SizedBox(height: tokens.spacing.s),
-                          DSTextField(
-                            controller: _passwordController,
-                            hintText: 'Пароль',
-                            errorText: state.passwordError,
-                            obscureText: true,
-                            textInputAction: TextInputAction.done,
-                            autocorrect: false,
-                            autofillHints: const [AutofillHints.password],
-                            onChanged: context.read<LoginCubit>().setPassword,
-                            onSubmitted: (_) {
-                              context.read<LoginCubit>().signInEmail();
-                            },
-                          ),
-                          SizedBox(height: tokens.spacing.l),
-                          DSButton(
-                            label: 'Войти',
-                            isLoading: state.isLoading,
-                            onPressed: state.isLoading
-                                ? null
-                                : () {
-                                    context.read<LoginCubit>().signInEmail();
-                                  },
-                          ),
-                          SizedBox(height: tokens.spacing.s),
-                          DSButton(
-                            label: 'Google',
-                            variant: DSButtonVariant.secondary,
-                            onPressed: state.isLoading
-                                ? null
-                                : () {
-                                    context.read<LoginCubit>().signInGoogle();
-                                  },
-                          ),
-                          SizedBox(height: tokens.spacing.s),
-                          DSButton(
-                            label: 'Apple',
-                            variant: DSButtonVariant.ghost,
-                            onPressed: state.isLoading
-                                ? null
-                                : () {
-                                    context.read<LoginCubit>().signInApple();
-                                  },
-                          ),
-                          SizedBox(height: tokens.spacing.m),
-                          DSButton(
-                            label: 'Нет аккаунта? Создать',
-                            variant: DSButtonVariant.ghost,
-                            onPressed: state.isLoading
-                                ? null
-                                : () {
-                                    context.go(AppRoutes.signup);
-                                  },
-                          ),
-                        ],
+          resizeToAvoidBottomInset: false,
+          contentPadding: EdgeInsets.fromLTRB(
+            tokens.spacing.x2l,
+            0,
+            tokens.spacing.x2l,
+            0,
+          ),
+          body: BlocBuilder<LoginCubit, LoginState>(
+            builder: (context, state) {
+              final isBusy = state.isLoading;
+
+              return AnimatedPadding(
+                duration: tokens.motion.base,
+                curve: tokens.motion.standard,
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.viewInsetsOf(context).bottom,
+                ),
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(height: tokens.spacing.l),
+                      const AuthBrandHeader(),
+                      SizedBox(height: tokens.spacing.x2l),
+                      Text('Вход', style: tokens.typography.h1),
+                      SizedBox(height: tokens.spacing.l),
+                      DSTextField(
+                        controller: _emailController,
+                        hintText: 'Email',
+                        errorText: state.emailError,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autocorrect: false,
+                        autofillHints: const [AutofillHints.email],
+                        onChanged: context.read<LoginCubit>().setEmail,
                       ),
-                    ),
-                  );
-                },
-              ),
-            ),
+                      SizedBox(height: tokens.spacing.s),
+                      DSTextField(
+                        controller: _passwordController,
+                        hintText: 'Пароль',
+                        errorText: state.passwordError,
+                        obscureText: !_isPasswordVisible,
+                        textInputAction: TextInputAction.done,
+                        autocorrect: false,
+                        autofillHints: const [AutofillHints.password],
+                        onChanged: context.read<LoginCubit>().setPassword,
+                        onSubmitted: (_) {
+                          context.read<LoginCubit>().signInEmail();
+                        },
+                        suffixIcon: IconButton(
+                          onPressed: () {
+                            setState(() {
+                              _isPasswordVisible = !_isPasswordVisible;
+                            });
+                          },
+                          icon: Icon(
+                            _isPasswordVisible
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            color: tokens.colors.textTertiary,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: tokens.spacing.l),
+                      DSButton(
+                        label: 'Войти',
+                        isLoading: isBusy,
+                        onPressed: isBusy
+                            ? null
+                            : () {
+                                context.read<LoginCubit>().signInEmail();
+                              },
+                      ),
+                      SizedBox(height: tokens.spacing.l),
+                      Center(
+                        child: Text('Или', style: tokens.typography.caption),
+                      ),
+                      SizedBox(height: tokens.spacing.l),
+                      DSButton(
+                        label: 'Google',
+                        variant: DSButtonVariant.secondary,
+                        leadingIcon: Icons.g_translate,
+                        onPressed: isBusy
+                            ? null
+                            : () {
+                                context.read<LoginCubit>().signInGoogle();
+                              },
+                      ),
+                      SizedBox(height: tokens.spacing.s),
+                      DSButton(
+                        label: 'Apple',
+                        variant: DSButtonVariant.secondary,
+                        leadingIcon: Icons.apple,
+                        onPressed: isBusy
+                            ? null
+                            : () {
+                                context.read<LoginCubit>().signInApple();
+                              },
+                      ),
+                      SizedBox(height: tokens.spacing.l),
+                      Center(
+                        child: DSButton(
+                          label: 'Нет аккаунта? Создать',
+                          variant: DSButtonVariant.ghost,
+                          expand: false,
+                          onPressed: isBusy
+                              ? null
+                              : () {
+                                  context.go(AppRoutes.signup);
+                                },
+                        ),
+                      ),
+                      SizedBox(height: tokens.spacing.x2l),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),

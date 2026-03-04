@@ -45,7 +45,6 @@ class _TripView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
-    final txStatus = context.select((TxListCubit cubit) => cubit.state.status);
 
     return MultiBlocListener(
       listeners: [
@@ -161,16 +160,6 @@ class _TripView extends StatelessWidget {
                         children: [
                           TripHeader(trip: trip),
                           SizedBox(height: tokens.spacing.l),
-                          if (state.tabIndex == 0 &&
-                              txStatus != TxListStatus.empty) ...[
-                            DSButton(
-                              label: 'Добавить транзакцию',
-                              onPressed: () {
-                                _handleAddTransaction(context, trip, state);
-                              },
-                            ),
-                            SizedBox(height: tokens.spacing.l),
-                          ],
                           TripTabs(
                             currentIndex: state.tabIndex,
                             onChanged: (value) {

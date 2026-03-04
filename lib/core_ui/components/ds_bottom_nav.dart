@@ -3,10 +3,15 @@ import 'package:flutter/material.dart';
 import '../tokens/ds_tokens.dart';
 
 class DSBottomNavItem {
-  const DSBottomNavItem({required this.icon, required this.label});
+  const DSBottomNavItem({
+    required this.icon,
+    required this.label,
+    this.isEnabled = true,
+  });
 
   final IconData icon;
   final String label;
+  final bool isEnabled;
 }
 
 class DSBottomNav extends StatelessWidget {
@@ -46,58 +51,68 @@ class DSBottomNav extends StatelessWidget {
               children: List<Widget>.generate(items.length, (index) {
                 final item = items[index];
                 final selected = index == currentIndex;
-                final foregroundColor = selected
+                final foregroundColor = selected && item.isEnabled
                     ? tokens.colors.navActive
-                    : tokens.colors.navInactive;
+                    : item.isEnabled
+                    ? tokens.colors.navInactive
+                    : tokens.colors.navInactive.withAlpha(130);
+                final tileOpacity = item.isEnabled ? 1.0 : 0.52;
 
                 return Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.all(tokens.spacing.xs),
-                    child: ClipRRect(
-                      borderRadius: tokens.radii.m,
-                      child: Material(
-                        color: selected
-                            ? tokens.colors.accentMuted
-                            : Colors.transparent,
-                        child: InkWell(
-                          onTap: () => onTap(index),
-                          borderRadius: tokens.radii.m,
-                          splashFactory: InkRipple.splashFactory,
-                          splashColor: const Color(0x304DA3FF),
-                          highlightColor: const Color(0x144DA3FF),
-                          child: AnimatedContainer(
-                            duration: tokens.motion.fast,
-                            curve: tokens.motion.standard,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: tokens.spacing.s,
-                              vertical: tokens.spacing.s,
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                AnimatedScale(
-                                  duration: tokens.motion.fast,
-                                  curve: tokens.motion.emphasized,
-                                  scale: selected ? 1.04 : 1,
-                                  child: Icon(
-                                    item.icon,
-                                    size: 22,
-                                    color: foregroundColor,
+                  child: AnimatedOpacity(
+                    duration: tokens.motion.fast,
+                    curve: tokens.motion.standard,
+                    opacity: tileOpacity,
+                    child: Padding(
+                      padding: EdgeInsets.all(tokens.spacing.xs),
+                      child: ClipRRect(
+                        borderRadius: tokens.radii.m,
+                        child: Material(
+                          color: selected && item.isEnabled
+                              ? tokens.colors.accentMuted
+                              : Colors.transparent,
+                          child: InkWell(
+                            onTap: item.isEnabled ? () => onTap(index) : null,
+                            borderRadius: tokens.radii.m,
+                            splashFactory: InkRipple.splashFactory,
+                            splashColor: tokens.colors.accentA.withAlpha(48),
+                            highlightColor: tokens.colors.accentA.withAlpha(24),
+                            child: AnimatedContainer(
+                              duration: tokens.motion.fast,
+                              curve: tokens.motion.standard,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: tokens.spacing.s,
+                                vertical: tokens.spacing.s,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  AnimatedScale(
+                                    duration: tokens.motion.fast,
+                                    curve: tokens.motion.emphasized,
+                                    scale: selected && item.isEnabled
+                                        ? 1.04
+                                        : 1,
+                                    child: Icon(
+                                      item.icon,
+                                      size: 22,
+                                      color: foregroundColor,
+                                    ),
                                   ),
-                                ),
-                                SizedBox(height: tokens.spacing.xs),
-                                AnimatedDefaultTextStyle(
-                                  duration: tokens.motion.fast,
-                                  curve: tokens.motion.standard,
-                                  style: tokens.typography.caption.copyWith(
-                                    color: foregroundColor,
-                                    fontWeight: selected
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
+                                  SizedBox(height: tokens.spacing.xs),
+                                  AnimatedDefaultTextStyle(
+                                    duration: tokens.motion.fast,
+                                    curve: tokens.motion.standard,
+                                    style: tokens.typography.caption.copyWith(
+                                      color: foregroundColor,
+                                      fontWeight: selected && item.isEnabled
+                                          ? FontWeight.w600
+                                          : FontWeight.w400,
+                                    ),
+                                    child: Text(item.label),
                                   ),
-                                  child: Text(item.label),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),

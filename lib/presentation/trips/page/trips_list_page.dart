@@ -76,17 +76,17 @@ class _TripsListView extends StatelessWidget {
           title: 'Мои путешествия',
           actions: [
             DSIconButton(
-              icon: Icons.confirmation_number_outlined,
-              variant: DSIconButtonVariant.ghost,
-              onPressed: () {
-                _handleJoin(context);
-              },
-            ),
-            DSIconButton(
               icon: Icons.add,
               variant: DSIconButtonVariant.ghost,
               onPressed: () {
                 _handleCreate(context);
+              },
+            ),
+            DSIconButton(
+              icon: Icons.confirmation_number_outlined,
+              variant: DSIconButtonVariant.ghost,
+              onPressed: () {
+                _handleJoin(context);
               },
             ),
           ],

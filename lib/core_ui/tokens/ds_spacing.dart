@@ -19,11 +19,11 @@ class DSSpacing {
 
   static const DSSpacing base = DSSpacing(
     xs: 4,
-    s: 8,
-    m: 12,
-    l: 16,
-    xl: 24,
-    x2l: 32,
-    x3l: 40,
+    s: 6,
+    m: 10,
+    l: 14,
+    xl: 18,
+    x2l: 24,
+    x3l: 32,
   );
 }

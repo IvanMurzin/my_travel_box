@@ -10,6 +10,7 @@ class DSScaffold extends StatelessWidget {
     this.bottomNavigationBar,
     this.contentPadding,
     this.gradientBackground = false,
+    this.resizeToAvoidBottomInset = true,
   });
 
   final PreferredSizeWidget? appBar;
@@ -17,6 +18,7 @@ class DSScaffold extends StatelessWidget {
   final Widget? bottomNavigationBar;
   final EdgeInsetsGeometry? contentPadding;
   final bool gradientBackground;
+  final bool resizeToAvoidBottomInset;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +28,7 @@ class DSScaffold extends StatelessWidget {
       behavior: HitTestBehavior.translucent,
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: Scaffold(
+        resizeToAvoidBottomInset: resizeToAvoidBottomInset,
         backgroundColor: gradientBackground ? null : tokens.colors.bgBase,
         appBar: appBar,
         bottomNavigationBar: bottomNavigationBar,
@@ -38,9 +41,9 @@ class DSScaffold extends StatelessWidget {
                     padding:
                         contentPadding ??
                         EdgeInsets.fromLTRB(
-                          tokens.spacing.xl,
+                          tokens.spacing.l,
                           0,
-                          tokens.spacing.xl,
+                          tokens.spacing.l,
                           0,
                         ),
                     child: body,
@@ -53,9 +56,9 @@ class DSScaffold extends StatelessWidget {
                   padding:
                       contentPadding ??
                       EdgeInsets.fromLTRB(
-                        tokens.spacing.xl,
+                        tokens.spacing.l,
                         0,
-                        tokens.spacing.xl,
+                        tokens.spacing.l,
                         0,
                       ),
                   child: body,

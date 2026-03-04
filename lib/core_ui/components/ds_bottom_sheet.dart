@@ -37,10 +37,10 @@ class DSBottomSheet extends StatelessWidget {
               padding:
                   padding ??
                   EdgeInsets.fromLTRB(
-                    tokens.spacing.xl,
+                    tokens.spacing.l,
                     tokens.spacing.s,
-                    tokens.spacing.xl,
-                    tokens.spacing.xl,
+                    tokens.spacing.l,
+                    tokens.spacing.l,
                   ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,

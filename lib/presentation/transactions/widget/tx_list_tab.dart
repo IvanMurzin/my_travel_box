@@ -66,92 +66,105 @@ class _TxListTabState extends State<TxListTab> {
               ),
             ),
           ),
-          TxListStatus.success => BlocBuilder<MetaCubit, MetaState>(
-            builder: (context, metaState) {
-              final categoryTitles = {
-                for (final category in metaState.categories)
-                  category.id: category.title,
-              };
-              final authorTitles = {
-                for (final member in widget.members) member.userId: member.name,
-              };
-              final groups = _buildMonthGroups(context, state.items);
+          TxListStatus.success => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DSButton(
+                label: 'Добавить транзакцию',
+                onPressed: widget.onAddTransaction,
+              ),
+              SizedBox(height: tokens.spacing.m),
+              Expanded(
+                child: BlocBuilder<MetaCubit, MetaState>(
+                  builder: (context, metaState) {
+                    final categoryTitles = {
+                      for (final category in metaState.categories)
+                        category.id: category.title,
+                    };
+                    final authorTitles = {
+                      for (final member in widget.members)
+                        member.userId: member.name,
+                    };
+                    final groups = _buildMonthGroups(context, state.items);
 
-              return NotificationListener<ScrollNotification>(
-                onNotification: (notification) {
-                  final remaining =
-                      notification.metrics.maxScrollExtent -
-                      notification.metrics.pixels;
-                  if (remaining <= 240) {
-                    context.read<TxListCubit>().loadMore();
-                  }
-                  return false;
-                },
-                child: ListView(
-                  children: [
-                    for (
-                      var groupIndex = 0;
-                      groupIndex < groups.length;
-                      groupIndex++
-                    ) ...[
-                      TxMonthSection(
-                        title: groups[groupIndex].title,
-                        children: groups[groupIndex].items
-                            .map(
-                              (item) => TxListItem(
-                                transaction: item,
-                                categoryTitle:
-                                    categoryTitles[item.categoryId] ??
-                                    'Категория ${item.categoryId}',
-                                authorTitle: item.isShared
-                                    ? 'Совместно'
-                                    : (authorTitles[item.authorUserId] ??
-                                          'Личное'),
-                                onLongPress: () {
-                                  _handleContextAction(
-                                    item,
-                                    metaState.currencies,
-                                    metaState.categories,
-                                  );
-                                },
-                              ),
-                            )
-                            .toList(growable: false),
-                      ),
-                      if (groupIndex < groups.length - 1)
-                        SizedBox(height: tokens.spacing.m),
-                    ],
-                    if (state.isLoadingMore) ...[
-                      SizedBox(height: tokens.spacing.m),
-                      const Center(child: DSLoading()),
-                    ],
-                    if (state.loadMoreError != null) ...[
-                      SizedBox(height: tokens.spacing.m),
-                      DSCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              state.loadMoreError!,
-                              style: tokens.typography.bodyMuted,
+                    return NotificationListener<ScrollNotification>(
+                      onNotification: (notification) {
+                        final remaining =
+                            notification.metrics.maxScrollExtent -
+                            notification.metrics.pixels;
+                        if (remaining <= 240) {
+                          context.read<TxListCubit>().loadMore();
+                        }
+                        return false;
+                      },
+                      child: ListView(
+                        children: [
+                          for (
+                            var groupIndex = 0;
+                            groupIndex < groups.length;
+                            groupIndex++
+                          ) ...[
+                            TxMonthSection(
+                              title: groups[groupIndex].title,
+                              children: groups[groupIndex].items
+                                  .map(
+                                    (item) => TxListItem(
+                                      transaction: item,
+                                      categoryTitle:
+                                          categoryTitles[item.categoryId] ??
+                                          'Категория ${item.categoryId}',
+                                      authorTitle: item.isShared
+                                          ? 'Совместно'
+                                          : (authorTitles[item.authorUserId] ??
+                                                'Личное'),
+                                      onLongPress: () {
+                                        _handleContextAction(
+                                          item,
+                                          metaState.currencies,
+                                          metaState.categories,
+                                        );
+                                      },
+                                    ),
+                                  )
+                                  .toList(growable: false),
                             ),
-                            SizedBox(height: tokens.spacing.s),
-                            DSButton(
-                              label: 'Повторить',
-                              variant: DSButtonVariant.secondary,
-                              onPressed: () {
-                                context.read<TxListCubit>().loadMore();
-                              },
+                            if (groupIndex < groups.length - 1)
+                              SizedBox(height: tokens.spacing.m),
+                          ],
+                          if (state.isLoadingMore) ...[
+                            SizedBox(height: tokens.spacing.m),
+                            const Center(child: DSLoading()),
+                          ],
+                          if (state.loadMoreError != null) ...[
+                            SizedBox(height: tokens.spacing.m),
+                            DSCard(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    state.loadMoreError!,
+                                    style: tokens.typography.bodyMuted,
+                                  ),
+                                  SizedBox(height: tokens.spacing.s),
+                                  DSButton(
+                                    label: 'Повторить',
+                                    variant: DSButtonVariant.secondary,
+                                    onPressed: () {
+                                      context.read<TxListCubit>().loadMore();
+                                    },
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
-                        ),
+                          SizedBox(height: tokens.spacing.s),
+                        ],
                       ),
-                    ],
-                    SizedBox(height: tokens.spacing.s),
-                  ],
+                    );
+                  },
                 ),
-              );
-            },
+              ),
+            ],
           ),
         };
       },

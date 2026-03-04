@@ -28,7 +28,10 @@ if (( ${#secret_args[@]} > 0 )); then
   supabase secrets set "${secret_args[@]}"
 fi
 
-mapfile -t function_names < <(
+function_names=()
+while IFS= read -r line; do
+  function_names+=("$line")
+done < <(
   find functions -mindepth 1 -maxdepth 1 -type d \
     -exec basename {} \; \
     | grep -v '^_shared$' \
@@ -36,7 +39,7 @@ mapfile -t function_names < <(
 )
 
 for function_name in "${function_names[@]}"; do
-  supabase functions deploy "$function_name"
+  supabase functions deploy "$function_name" --no-verify-jwt
 done
 
 echo

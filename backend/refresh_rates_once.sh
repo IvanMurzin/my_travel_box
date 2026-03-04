@@ -9,11 +9,11 @@ if [[ -f "$SCRIPT_DIR/.env" ]]; then
   set +a
 fi
 
-: "${SUPABASE_PROJECT_URL:?SUPABASE_PROJECT_URL is required}"
+: "${SUPABASE_URL:?SUPABASE_URL is required}"
 : "${REFRESH_RATES_SECRET:?REFRESH_RATES_SECRET is required}"
 
 response="$(curl -sS -w $'\n%{http_code}' -X POST \
-  "$SUPABASE_PROJECT_URL/functions/v1/refresh_rates" \
+  "$SUPABASE_URL/functions/v1/refresh_rates" \
   -H "x-refresh-secret: $REFRESH_RATES_SECRET" \
   -H "Content-Type: application/json" \
   -d '{}')"

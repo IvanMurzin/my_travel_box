@@ -18,12 +18,12 @@ class TxMonthSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(height: tokens.spacing.s),
+        SizedBox(height: tokens.spacing.m),
         Text(title, style: tokens.typography.h2),
-        SizedBox(height: tokens.spacing.s),
+        SizedBox(height: tokens.spacing.m),
         for (var index = 0; index < children.length; index++) ...[
           children[index],
-          if (index < children.length - 1) SizedBox(height: tokens.spacing.s),
+          if (index < children.length - 1) SizedBox(height: tokens.spacing.m),
         ],
       ],
     );

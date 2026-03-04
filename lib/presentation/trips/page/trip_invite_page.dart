@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:my_travel_box/core/di/get_it.dart';
 import 'package:my_travel_box/core/routing/app_routes.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
+import 'package:my_travel_box/domain/trips/entity/trip_member_entity.dart';
 import 'package:my_travel_box/presentation/trips/bloc/trip_cubit.dart';
 import 'package:my_travel_box/presentation/trips/bloc/trip_state.dart';
 
@@ -50,7 +51,7 @@ class _TripInviteView extends StatelessWidget {
         if (state.actionSuccessMessage != null) {
           DSSnackbar.show(context, message: state.actionSuccessMessage!);
           context.read<TripCubit>().clearActionFeedback();
-          context.go(AppRoutes.current);
+          context.go(AppRoutes.trips);
         }
       },
       child: BlocBuilder<TripCubit, TripState>(
@@ -61,44 +62,61 @@ class _TripInviteView extends StatelessWidget {
             appBar: const DSAppBar(title: 'Участники'),
             body: switch (state.status) {
               TripStatus.loading => const Center(child: DSLoading()),
-              TripStatus.error => Center(
-                child: SizedBox(
-                  width: 360,
-                  child: DSEmptyState(
-                    icon: Icons.sync_problem_outlined,
-                    title: 'Не удалось загрузить данные',
-                    description: state.errorMessage ?? 'Попробуйте снова',
-                    primaryButtonLabel: 'Повторить',
-                    onPrimaryPressed: () {
-                      context.read<TripCubit>().load(tripId);
-                      context.read<TripCubit>().loadMembers(tripId);
-                    },
-                  ),
+              TripStatus.error => RefreshIndicator(
+                onRefresh: () => _refresh(context),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    SizedBox(height: tokens.spacing.x3l),
+                    Center(
+                      child: SizedBox(
+                        width: 360,
+                        child: DSEmptyState(
+                          icon: Icons.sync_problem_outlined,
+                          title: 'Не удалось загрузить данные',
+                          description: state.errorMessage ?? 'Попробуйте снова',
+                          primaryButtonLabel: 'Повторить',
+                          onPrimaryPressed: () {
+                            _refresh(context);
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               TripStatus.success =>
                 trip == null
                     ? const SizedBox.shrink()
-                    : SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                    : RefreshIndicator(
+                        onRefresh: () => _refresh(context),
+                        child: ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
                           children: [
                             DSCard(
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   Text(
                                     'Код приглашения',
                                     style: tokens.typography.caption,
-                                  ),
-                                  SizedBox(height: tokens.spacing.xs),
-                                  Text(
-                                    trip.inviteCode,
-                                    style: tokens.typography.h1,
+                                    textAlign: TextAlign.center,
                                   ),
                                   SizedBox(height: tokens.spacing.s),
+                                  Text(
+                                    trip.inviteCode,
+                                    style: tokens.typography.display,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  SizedBox(height: tokens.spacing.s),
+                                  Text(
+                                    'Отправьте код другу — он присоединится и сможет добавлять траты.',
+                                    style: tokens.typography.bodyMuted,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  SizedBox(height: tokens.spacing.m),
                                   DSButton(
-                                    label: 'Скопировать',
+                                    label: 'Копировать',
                                     variant: DSButtonVariant.secondary,
                                     onPressed: () async {
                                       await Clipboard.setData(
@@ -128,7 +146,7 @@ class _TripInviteView extends StatelessWidget {
                             SizedBox(height: tokens.spacing.l),
                             DSButton(
                               label: 'Покинуть путешествие',
-                              variant: DSButtonVariant.destructive,
+                              variant: DSButtonVariant.destructiveGhost,
                               isLoading: state.isSubmitting,
                               onPressed: state.isSubmitting
                                   ? null
@@ -149,6 +167,7 @@ class _TripInviteView extends StatelessWidget {
                                       );
                                     },
                             ),
+                            SizedBox(height: tokens.spacing.l),
                           ],
                         ),
                       ),
@@ -157,6 +176,12 @@ class _TripInviteView extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Future<void> _refresh(BuildContext context) async {
+    final tripCubit = context.read<TripCubit>();
+    await tripCubit.load(tripId);
+    await tripCubit.loadMembers(tripId);
   }
 }
 
@@ -190,6 +215,7 @@ class _TripMembersList extends StatelessWidget {
                 onPrimaryPressed: onRetry,
               )
             : DSCard(
+                contentPadding: EdgeInsets.zero,
                 child: Column(
                   children: [
                     for (
@@ -197,12 +223,7 @@ class _TripMembersList extends StatelessWidget {
                       index < state.members.length;
                       index++
                     ) ...[
-                      DSListItem(
-                        title: state.members[index].name,
-                        subtitle: state.members[index].isCreator
-                            ? 'Создатель'
-                            : 'Участник',
-                      ),
+                      _MemberRow(member: state.members[index]),
                       if (index < state.members.length - 1)
                         Divider(height: 1, color: tokens.colors.divider),
                     ],
@@ -210,5 +231,40 @@ class _TripMembersList extends StatelessWidget {
                 ),
               ),
     };
+  }
+}
+
+class _MemberRow extends StatelessWidget {
+  const _MemberRow({required this.member});
+
+  final TripMemberEntity member;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = DSTokens.of(context);
+
+    return DSListItem(
+      variant: DSListItemVariant.compact,
+      leading: CircleAvatar(
+        radius: tokens.spacing.l,
+        backgroundColor: tokens.colors.surfaceAlt,
+        child: Text(
+          _avatar(member.name),
+          style: tokens.typography.caption.copyWith(
+            color: tokens.colors.textPrimary,
+          ),
+        ),
+      ),
+      title: member.name,
+      subtitle: member.isCreator ? 'Создатель' : 'Участник',
+    );
+  }
+
+  String _avatar(String value) {
+    final normalized = value.trim();
+    if (normalized.isEmpty) {
+      return '?';
+    }
+    return normalized.characters.first.toUpperCase();
   }
 }

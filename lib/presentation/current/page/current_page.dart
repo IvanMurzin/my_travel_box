@@ -6,8 +6,8 @@ import 'package:my_travel_box/core/routing/app_routes.dart';
 import 'package:my_travel_box/core_ui/core_ui.dart';
 import 'package:my_travel_box/presentation/current/bloc/current_cubit.dart';
 import 'package:my_travel_box/presentation/current/bloc/current_state.dart';
+import 'package:my_travel_box/presentation/trips/page/create_trip_page.dart';
 import 'package:my_travel_box/presentation/trips/page/trip_page.dart';
-import 'package:my_travel_box/presentation/trips/widget/create_trip_sheet.dart';
 import 'package:my_travel_box/presentation/trips/widget/join_trip_sheet.dart';
 
 class CurrentPage extends StatelessWidget {
@@ -112,7 +112,7 @@ class _CurrentView extends StatelessWidget {
             );
           }
 
-          return TripPage(tripId: activeTripId);
+          return TripPage(key: ValueKey(activeTripId), tripId: activeTripId);
         },
       ),
     );
@@ -126,7 +126,7 @@ class _CurrentView extends StatelessWidget {
   }
 
   Future<void> _handleCreate(BuildContext context) async {
-    final input = await CreateTripSheet.show(context);
+    final input = await CreateTripPage.show(context);
     if (!context.mounted || input == null) {
       return;
     }

@@ -20,6 +20,7 @@ class TripCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
+    final accentColor = tokens.colors.accentA;
 
     return DSCard(
       variant: isActive ? DSCardVariant.highlight : DSCardVariant.standard,
@@ -31,20 +32,78 @@ class TripCard extends StatelessWidget {
           onTap: onTap,
           onLongPress: onLongPress,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              tokens.spacing.l,
-              tokens.spacing.m,
-              tokens.spacing.l,
-              tokens.spacing.m,
-            ),
+            padding: EdgeInsets.all(tokens.spacing.l),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Expanded(
-                      child: Text(trip.name, style: tokens.typography.h2),
+                    Container(
+                      width: tokens.spacing.x2l + tokens.spacing.m,
+                      height: tokens.spacing.x2l + tokens.spacing.m,
+                      decoration: BoxDecoration(
+                        color: accentColor.withAlpha(32),
+                        borderRadius: tokens.radii.m,
+                        border: Border.all(color: accentColor.withAlpha(90)),
+                      ),
+                      child: Icon(
+                        Icons.luggage_outlined,
+                        size: tokens.spacing.xl,
+                        color: accentColor,
+                      ),
                     ),
+                    SizedBox(width: tokens.spacing.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            trip.name,
+                            style: tokens.typography.h2,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          SizedBox(height: tokens.spacing.xs),
+                          Text(
+                            _subtitle(context),
+                            style: tokens.typography.caption,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: tokens.spacing.s),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        DSAmountText(
+                          amount: trip.totalSpent,
+                          currencyCode: trip.totalCurrencyCode,
+                          style: tokens.typography.h2,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                SizedBox(height: tokens.spacing.s),
+                Row(
+                  children: [
+                    _TripInfoBadge(
+                      icon: Icons.group_outlined,
+                      label: _membersLabel,
+                      color: tokens.colors.info,
+                    ),
+                    SizedBox(width: tokens.spacing.s),
+                    _TripInfoBadge(
+                      icon: Icons.schedule_outlined,
+                      label: trip.isArchived ? 'Архив' : 'Активно',
+                      color: trip.isArchived
+                          ? tokens.colors.navInactive
+                          : tokens.colors.success,
+                    ),
+                    const Spacer(),
                     if (isActive)
                       Container(
                         padding: EdgeInsets.symmetric(
@@ -52,53 +111,28 @@ class TripCard extends StatelessWidget {
                           vertical: tokens.spacing.xs,
                         ),
                         decoration: BoxDecoration(
-                          color: tokens.colors.accentMuted,
+                          color: accentColor.withAlpha(36),
                           borderRadius: tokens.radii.s,
-                          border: Border.all(color: tokens.colors.borderSubtle),
+                          border: Border.all(color: accentColor.withAlpha(100)),
                         ),
                         child: Text(
-                          'Активное',
+                          'Текущее',
                           style: tokens.typography.caption.copyWith(
-                            color: tokens.colors.accentA,
+                            color: accentColor,
                           ),
                         ),
                       ),
                   ],
                 ),
-                SizedBox(height: tokens.spacing.s),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.calendar_today_outlined,
-                      size: tokens.spacing.m,
-                      color: tokens.colors.textSecondary,
-                    ),
-                    SizedBox(width: tokens.spacing.xs),
-                    Expanded(
-                      child: Text(
-                        _subtitle,
-                        style: tokens.typography.bodyMuted,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: tokens.spacing.s),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.group_outlined,
-                      size: tokens.spacing.m,
-                      color: tokens.colors.textSecondary,
-                    ),
-                    SizedBox(width: tokens.spacing.xs),
-                    Text(_membersLabel, style: tokens.typography.caption),
-                    const Spacer(),
-                    Text(
-                      '${trip.totalSpent.value} ${trip.totalCurrencyCode}',
-                      style: tokens.typography.button,
-                    ),
-                  ],
-                ),
+                if ((trip.description?.trim().isNotEmpty ?? false)) ...[
+                  SizedBox(height: tokens.spacing.s),
+                  Text(
+                    trip.description!.trim(),
+                    style: tokens.typography.bodyMuted,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ],
             ),
           ),
@@ -107,12 +141,12 @@ class TripCard extends StatelessWidget {
     );
   }
 
-  String get _subtitle {
+  String _subtitle(BuildContext context) {
     if (trip.startsAt == null && trip.endsAt == null) {
       return 'Без дат';
     }
 
-    final formatter = DateFormat('dd MMM yyyy');
+    final formatter = DateFormat('dd.MM.yyyy');
     final start = trip.startsAt == null
         ? '...'
         : formatter.format(trip.startsAt!);
@@ -125,7 +159,43 @@ class TripCard extends StatelessWidget {
     if (count == 1) {
       return '1 участник';
     }
-
     return '$count участников';
+  }
+}
+
+class _TripInfoBadge extends StatelessWidget {
+  const _TripInfoBadge({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = DSTokens.of(context);
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: tokens.spacing.s,
+        vertical: tokens.spacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: color.withAlpha(26),
+        borderRadius: tokens.radii.s,
+        border: Border.all(color: color.withAlpha(70)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: tokens.spacing.l, color: color),
+          SizedBox(width: tokens.spacing.xs),
+          Text(label, style: tokens.typography.caption.copyWith(color: color)),
+        ],
+      ),
+    );
   }
 }

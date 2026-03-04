@@ -30,21 +30,27 @@ class TripsListCubit extends Cubit<TripsListState> {
   final AppLogger _logger;
 
   bool _isLoading = false;
+  bool _pendingLoad = false;
+  bool _pendingShowLoading = false;
 
-  Future<void> load() async {
+  Future<void> load({bool showLoading = true}) async {
     if (_isLoading) {
+      _pendingLoad = true;
+      _pendingShowLoading = _pendingShowLoading || showLoading;
       return;
     }
 
     _isLoading = true;
-    emit(
-      state.copyWith(
-        status: TripsListStatus.loading,
-        errorMessage: null,
-        actionErrorMessage: null,
-        actionSuccessMessage: null,
-      ),
-    );
+    if (showLoading) {
+      emit(
+        state.copyWith(
+          status: TripsListStatus.loading,
+          errorMessage: null,
+          actionErrorMessage: null,
+          actionSuccessMessage: null,
+        ),
+      );
+    }
 
     final result = await _tripsRepository.list(
       includeArchived: state.includeArchived,
@@ -52,10 +58,11 @@ class TripsListCubit extends Cubit<TripsListState> {
 
     switch (result) {
       case Success<List<TripEntity>>(value: final trips):
+        final filtered = _filterTrips(trips, state.includeArchived);
         emit(
           state.copyWith(
             status: TripsListStatus.success,
-            trips: trips,
+            trips: filtered,
             errorMessage: null,
           ),
         );
@@ -69,6 +76,12 @@ class TripsListCubit extends Cubit<TripsListState> {
     }
 
     _isLoading = false;
+    if (_pendingLoad) {
+      final pendingShowLoading = _pendingShowLoading;
+      _pendingLoad = false;
+      _pendingShowLoading = false;
+      await load(showLoading: pendingShowLoading);
+    }
   }
 
   Future<void> setIncludeArchived(bool value) async {
@@ -76,8 +89,15 @@ class TripsListCubit extends Cubit<TripsListState> {
       return;
     }
 
-    emit(state.copyWith(includeArchived: value));
-    await load();
+    emit(
+      state.copyWith(
+        includeArchived: value,
+        status: TripsListStatus.success,
+        trips: _filterTrips(state.trips, value),
+        errorMessage: null,
+      ),
+    );
+    await load(showLoading: false);
   }
 
   void clearActionFeedback() {
@@ -235,10 +255,11 @@ class TripsListCubit extends Cubit<TripsListState> {
 
     switch (result) {
       case Success<List<TripEntity>>(value: final trips):
+        final filtered = _filterTrips(trips, state.includeArchived);
         emit(
           state.copyWith(
             status: TripsListStatus.success,
-            trips: trips,
+            trips: filtered,
             errorMessage: null,
           ),
         );
@@ -264,5 +285,11 @@ class TripsListCubit extends Cubit<TripsListState> {
           context: {'message': failure.message, 'code': failure.codeValue},
         );
     }
+  }
+
+  List<TripEntity> _filterTrips(List<TripEntity> trips, bool includeArchived) {
+    return trips
+        .where((trip) => includeArchived ? trip.isArchived : !trip.isArchived)
+        .toList(growable: false);
   }
 }

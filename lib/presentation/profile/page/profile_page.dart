@@ -159,16 +159,21 @@ class ProfilePage extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  SizedBox(height: tokens.spacing.l),
+                                  SizedBox(height: tokens.spacing.m),
                                   Text('Настройки', style: sectionTitleStyle),
                                   SizedBox(height: tokens.spacing.m),
                                   DSCard(
+                                    contentPadding: EdgeInsets.symmetric(
+                                      horizontal: tokens.spacing.xs,
+                                      vertical: tokens.spacing.xs,
+                                    ),
                                     child: Column(
                                       children: [
                                         DSListItem(
+                                          variant: DSListItemVariant.compact,
                                           leading: Icon(
                                             Icons.palette_outlined,
-                                            size: tokens.spacing.l,
+                                            size: tokens.spacing.x2l,
                                             color: tokens.colors.textSecondary,
                                           ),
                                           title: 'Тема',
@@ -208,9 +213,10 @@ class ProfilePage extends StatelessWidget {
                                           ),
                                         ),
                                         DSListItem(
+                                          variant: DSListItemVariant.compact,
                                           leading: Icon(
                                             Icons.language,
-                                            size: tokens.spacing.l,
+                                            size: tokens.spacing.x2l,
                                             color: tokens.colors.textSecondary,
                                           ),
                                           title: 'Язык',
@@ -242,7 +248,7 @@ class ProfilePage extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                  SizedBox(height: tokens.spacing.l),
+                                  SizedBox(height: tokens.spacing.m),
                                   Text('Путешествие', style: sectionTitleStyle),
                                   SizedBox(height: tokens.spacing.m),
                                   DSCard(
@@ -358,16 +364,19 @@ class ProfilePage extends StatelessWidget {
         ProfileOptionItem(
           label: 'Системная',
           value: 'system',
+          subtitle: 'Следовать настройке устройства',
           leadingIcon: Icons.settings_suggest_outlined,
         ),
         ProfileOptionItem(
           label: 'Светлая',
           value: 'light',
+          subtitle: 'Яркий интерфейс',
           leadingIcon: Icons.light_mode_outlined,
         ),
         ProfileOptionItem(
           label: 'Темная',
           value: 'dark',
+          subtitle: 'Снижает яркость в темноте',
           leadingIcon: Icons.dark_mode_outlined,
         ),
       ],
@@ -381,7 +390,6 @@ class ProfilePage extends StatelessWidget {
     if (mode == null) {
       return;
     }
-
     context.read<ProfileCubit>().updateThemeMode(mode);
   }
 
@@ -391,9 +399,24 @@ class ProfilePage extends StatelessWidget {
       title: 'Язык',
       selectedValue: selectedLocale,
       options: const [
-        ProfileOptionItem(label: 'Системный', value: 'system'),
-        ProfileOptionItem(label: 'English', value: 'en'),
-        ProfileOptionItem(label: 'Русский', value: 'ru'),
+        ProfileOptionItem(
+          label: 'Системный',
+          value: 'system',
+          subtitle: 'Использовать язык устройства',
+          leadingIcon: Icons.settings_suggest_outlined,
+        ),
+        ProfileOptionItem(
+          label: 'English',
+          value: 'en',
+          subtitle: 'English interface',
+          leadingIcon: Icons.language_outlined,
+        ),
+        ProfileOptionItem(
+          label: 'Русский',
+          value: 'ru',
+          subtitle: 'Русский интерфейс',
+          leadingIcon: Icons.translate_outlined,
+        ),
       ],
     );
 

@@ -20,10 +20,15 @@ class CurrencyPickerSheet extends StatefulWidget {
     return showModalBottomSheet<CurrencyEntity>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
       builder: (_) {
-        return CurrencyPickerSheet(
-          currencies: currencies,
-          selectedCurrencyCode: selectedCurrencyCode,
+        return FractionallySizedBox(
+          heightFactor: 0.94,
+          child: CurrencyPickerSheet(
+            currencies: currencies,
+            selectedCurrencyCode: selectedCurrencyCode,
+          ),
         );
       },
     );
@@ -51,10 +56,17 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = DSTokens.of(context);
     final items = _buildFilteredCurrencies(widget.currencies, _query);
 
     return DSBottomSheet(
       title: 'Валюта',
+      padding: EdgeInsets.fromLTRB(
+        tokens.spacing.m,
+        tokens.spacing.s,
+        tokens.spacing.m,
+        tokens.spacing.m,
+      ),
       search: DSTextField(
         controller: _searchController,
         hintText: 'Поиск по коду или названию',
@@ -66,7 +78,7 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
         },
       ),
       child: SizedBox(
-        height: 360,
+        height: MediaQuery.sizeOf(context).height * 0.66,
         child: _CurrencyPickerList(
           currencies: items,
           selectedCurrencyCode: widget.selectedCurrencyCode,
@@ -118,6 +130,7 @@ class _CurrencyPickerList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
+    final tintColor = tokens.colors.accentA;
 
     if (currencies.isEmpty) {
       return DSEmptyState(
@@ -132,6 +145,9 @@ class _CurrencyPickerList extends StatelessWidget {
     }
 
     return ListView.separated(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.paddingOf(context).bottom + tokens.spacing.x2l,
+      ),
       itemCount: currencies.length,
       separatorBuilder: (context, index) => SizedBox(height: tokens.spacing.s),
       itemBuilder: (context, index) {
@@ -139,15 +155,29 @@ class _CurrencyPickerList extends StatelessWidget {
         final selected = selectedCurrencyCode == item.code;
 
         return DSCard(
-          child: DSListItem(
-            title: item.code,
-            subtitle: item.name,
-            trailing: selected
-                ? Icon(Icons.check, color: tokens.colors.accentA)
-                : null,
-            onTap: () {
-              Navigator.of(context).pop(item);
-            },
+          contentPadding: EdgeInsets.zero,
+          child: Container(
+            decoration: BoxDecoration(color: tintColor.withAlpha(14)),
+            child: DSListItem(
+              variant: DSListItemVariant.compact,
+              leading: CircleAvatar(
+                radius: tokens.spacing.xl,
+                backgroundColor: tintColor.withAlpha(40),
+                child: Icon(
+                  Icons.currency_exchange,
+                  size: tokens.spacing.xl,
+                  color: tintColor,
+                ),
+              ),
+              title: item.name,
+              subtitle: item.code,
+              trailing: selected
+                  ? Icon(Icons.check, color: tokens.colors.accentA)
+                  : null,
+              onTap: () {
+                Navigator.of(context).pop(item);
+              },
+            ),
           ),
         );
       },

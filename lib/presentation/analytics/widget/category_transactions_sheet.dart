@@ -162,14 +162,18 @@ class _CategoryTxListItem extends StatelessWidget {
 
     return DSCard(
       child: DSListItem(
+        variant: DSListItemVariant.compact,
         title: transaction.title,
         subtitle: subtitle,
         trailing: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              '${transaction.amount.value} ${transaction.currencyCode}',
-              style: tokens.typography.h2,
+              DSMoneys.format(
+                transaction.amount,
+                currencyCode: transaction.currencyCode,
+              ),
+              style: tokens.typography.button,
             ),
             SizedBox(height: tokens.spacing.xs),
             Text(

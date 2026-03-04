@@ -7,6 +7,7 @@ import 'package:my_travel_box/domain/analytics/entity/analytics_summary_entity.d
 import 'package:my_travel_box/presentation/analytics/bloc/analytics_cubit.dart';
 import 'package:my_travel_box/presentation/analytics/bloc/analytics_state.dart';
 import 'package:my_travel_box/presentation/analytics/widget/analytics_category_row.dart';
+import 'package:my_travel_box/presentation/analytics/widget/analytics_chart.dart';
 import 'package:my_travel_box/presentation/analytics/widget/analytics_empty_state.dart';
 import 'package:my_travel_box/presentation/analytics/widget/analytics_period_chips.dart';
 import 'package:my_travel_box/presentation/analytics/widget/category_transactions_sheet.dart';
@@ -24,9 +25,45 @@ class AnalyticsTab extends StatelessWidget {
 
     return BlocBuilder<AnalyticsCubit, AnalyticsState>(
       builder: (context, state) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        if (state.status == AnalyticsStatus.empty) {
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              return ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(height: tokens.spacing.m),
+                    AnalyticsPeriodChips(
+                      selectedPreset: state.preset,
+                      onSelected: (preset) {
+                        _handlePresetTap(context, state, preset);
+                      },
+                    ),
+                    if (state.from != null && state.to != null) ...[
+                      SizedBox(height: tokens.spacing.m),
+                      _AnalyticsRangeRow(from: state.from!, to: state.to!),
+                    ],
+                    SizedBox(height: tokens.spacing.m),
+                    Expanded(
+                      child: AnalyticsEmptyState(
+                        onReload: () {
+                          context.read<AnalyticsCubit>().reload();
+                        },
+                      ),
+                    ),
+                    SizedBox(height: tokens.spacing.m),
+                  ],
+                ),
+              );
+            },
+          );
+        }
+
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           children: [
+            SizedBox(height: tokens.spacing.m),
             AnalyticsPeriodChips(
               selectedPreset: state.preset,
               onSelected: (preset) {
@@ -34,28 +71,25 @@ class AnalyticsTab extends StatelessWidget {
               },
             ),
             if (state.from != null && state.to != null) ...[
-              SizedBox(height: tokens.spacing.s),
+              SizedBox(height: tokens.spacing.m),
               _AnalyticsRangeRow(from: state.from!, to: state.to!),
             ],
             SizedBox(height: tokens.spacing.m),
-            Expanded(
-              child: switch (state.status) {
-                AnalyticsStatus.loading => const Center(child: DSLoading()),
-                AnalyticsStatus.error => _AnalyticsErrorState(
-                  message:
-                      state.errorMessage ?? 'Не удалось загрузить аналитику',
-                ),
-                AnalyticsStatus.empty => AnalyticsEmptyState(
-                  onReload: () {
-                    context.read<AnalyticsCubit>().reload();
-                  },
-                ),
-                AnalyticsStatus.success => _AnalyticsSummaryList(
-                  tripId: tripId,
-                  summary: state.summary!,
-                ),
-              },
-            ),
+            switch (state.status) {
+              AnalyticsStatus.loading => Padding(
+                padding: EdgeInsets.all(tokens.spacing.x2l),
+                child: const Center(child: DSLoading()),
+              ),
+              AnalyticsStatus.error => _AnalyticsErrorState(
+                message: state.errorMessage ?? 'Не удалось загрузить аналитику',
+              ),
+              AnalyticsStatus.empty => const SizedBox.shrink(),
+              AnalyticsStatus.success => _AnalyticsSummaryList(
+                tripId: tripId,
+                summary: state.summary!,
+              ),
+            },
+            SizedBox(height: tokens.spacing.m),
           ],
         );
       },
@@ -108,7 +142,7 @@ class _AnalyticsRangeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
     final locale = Localizations.localeOf(context).toString();
-    final formatter = DateFormat('dd MMM yyyy', locale);
+    final formatter = DateFormat('dd.MM.yyyy', locale);
 
     return Text(
       '${formatter.format(from.toLocal())} - ${formatter.format(to.toLocal())}',
@@ -157,31 +191,33 @@ class _AnalyticsSummaryList extends StatelessWidget {
           for (final category in metaState.categories)
             category.id: category.title,
         };
+        final chartSegments = _buildChartSegments(context, categoryTitles);
 
-        return ListView(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DSCard(
-              variant: DSCardVariant.highlight,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Потрачено', style: tokens.typography.caption),
-                  SizedBox(height: tokens.spacing.s),
-                  Text(
-                    '${summary.totalSpent.value} ${summary.currencyCode}',
-                    style: tokens.typography.display,
-                  ),
-                ],
+            SizedBox(height: tokens.spacing.s),
+            AnalyticsChart(
+              segments: chartSegments,
+              centerLabel: DSMoneys.format(
+                summary.totalSpent,
+                currencyCode: summary.currencyCode,
               ),
             ),
+            SizedBox(height: tokens.spacing.l),
+            Text('Типы', style: tokens.typography.h2),
             SizedBox(height: tokens.spacing.m),
             for (final item in summary.items) ...[
               AnalyticsCategoryRow(
+                categoryId: item.categoryId,
                 title:
                     categoryTitles[item.categoryId] ??
                     'Категория #${item.categoryId}',
-                amountLabel: '${item.amount.value} ${summary.currencyCode}',
-                percentLabel: '${item.percent.value}%',
+                amountLabel: DSMoneys.format(
+                  item.amount,
+                  currencyCode: summary.currencyCode,
+                ),
+                percentLabel: _formatPercent(item.percent.value),
                 percent: double.tryParse(item.percent.value) ?? 0,
                 onTap: () {
                   CategoryTransactionsSheet.show(
@@ -196,12 +232,67 @@ class _AnalyticsSummaryList extends StatelessWidget {
                   );
                 },
               ),
-              SizedBox(height: tokens.spacing.s),
+              SizedBox(height: tokens.spacing.m),
             ],
-            SizedBox(height: tokens.spacing.s),
           ],
         );
       },
     );
+  }
+
+  List<AnalyticsChartSegment> _buildChartSegments(
+    BuildContext context,
+    Map<int, String> categoryTitles,
+  ) {
+    final sorted = [...summary.items];
+    sorted.sort((left, right) {
+      final l = double.tryParse(left.amount.value) ?? 0;
+      final r = double.tryParse(right.amount.value) ?? 0;
+      return r.compareTo(l);
+    });
+
+    final top = sorted.take(6).toList(growable: false);
+    final rest = sorted.skip(6).toList(growable: false);
+    final segments = <AnalyticsChartSegment>[
+      for (final item in top)
+        AnalyticsChartSegment(
+          value: double.tryParse(item.amount.value) ?? 0,
+          color: DSCategoryColorResolver.resolve(context, item.categoryId),
+          label: categoryTitles[item.categoryId] ?? 'Категория',
+          icon: DSCategoryIconResolver.resolve(item.categoryId),
+        ),
+    ];
+
+    if (rest.isNotEmpty) {
+      final restValue = rest.fold<double>(0, (sum, item) {
+        return sum + (double.tryParse(item.amount.value) ?? 0);
+      });
+      if (restValue > 0) {
+        segments.add(
+          AnalyticsChartSegment(
+            value: restValue,
+            color: DSTokens.of(context).colors.navInactive,
+            label: 'Остальное',
+            icon: Icons.more_horiz,
+          ),
+        );
+      }
+    }
+
+    return segments;
+  }
+
+  String _formatPercent(String source) {
+    final parsed = double.tryParse(source);
+    if (parsed == null) {
+      return '0%';
+    }
+
+    final normalized = parsed.clamp(0, 100).toDouble();
+    final roundedToInt = normalized.roundToDouble();
+    if ((normalized - roundedToInt).abs() < 0.05) {
+      return '${roundedToInt.toInt()}%';
+    }
+    return '${normalized.toStringAsFixed(1)}%';
   }
 }

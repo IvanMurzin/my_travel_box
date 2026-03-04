@@ -35,11 +35,16 @@ class AuthorPickerSheet extends StatelessWidget {
     return showModalBottomSheet<TxAuthorSelection>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
       builder: (_) {
-        return AuthorPickerSheet(
-          members: members,
-          selectedAuthorUserId: selectedAuthorUserId,
-          isShared: isShared,
+        return FractionallySizedBox(
+          heightFactor: 0.94,
+          child: AuthorPickerSheet(
+            members: members,
+            selectedAuthorUserId: selectedAuthorUserId,
+            isShared: isShared,
+          ),
         );
       },
     );
@@ -51,14 +56,33 @@ class AuthorPickerSheet extends StatelessWidget {
 
     return DSBottomSheet(
       title: 'Автор',
+      padding: EdgeInsets.fromLTRB(
+        tokens.spacing.m,
+        tokens.spacing.s,
+        tokens.spacing.m,
+        tokens.spacing.m,
+      ),
       child: SizedBox(
-        height: 360,
+        height: MediaQuery.sizeOf(context).height * 0.68,
         child: ListView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom + tokens.spacing.x2l,
+          ),
           children: [
             _AuthorPickerListItem(
               title: 'Совместно',
               subtitle: 'Общая трата',
               isSelected: isShared,
+              leading: CircleAvatar(
+                radius: tokens.spacing.xl,
+                backgroundColor: tokens.colors.accentA.withAlpha(40),
+                child: Icon(
+                  Icons.groups_2_rounded,
+                  size: tokens.spacing.xl,
+                  color: tokens.colors.accentA,
+                ),
+              ),
+              tintColor: tokens.colors.accentA,
               onTap: () {
                 Navigator.of(context).pop(
                   const TxAuthorSelection(
@@ -76,6 +100,17 @@ class AuthorPickerSheet extends StatelessWidget {
                 subtitle: members[index].isCreator ? 'Создатель' : 'Участник',
                 isSelected:
                     !isShared && selectedAuthorUserId == members[index].userId,
+                leading: CircleAvatar(
+                  radius: tokens.spacing.xl,
+                  backgroundColor: tokens.colors.accentMuted.withAlpha(96),
+                  child: Text(
+                    _avatar(members[index].name),
+                    style: tokens.typography.body.copyWith(
+                      color: tokens.colors.textPrimary,
+                    ),
+                  ),
+                ),
+                tintColor: tokens.colors.textTertiary,
                 onTap: () {
                   Navigator.of(context).pop(
                     TxAuthorSelection(
@@ -94,19 +129,31 @@ class AuthorPickerSheet extends StatelessWidget {
       ),
     );
   }
+
+  String _avatar(String name) {
+    final normalized = name.trim();
+    if (normalized.isEmpty) {
+      return '?';
+    }
+    return normalized.characters.first.toUpperCase();
+  }
 }
 
 class _AuthorPickerListItem extends StatelessWidget {
   const _AuthorPickerListItem({
     required this.title,
     required this.subtitle,
+    required this.leading,
     required this.isSelected,
+    required this.tintColor,
     required this.onTap,
   });
 
   final String title;
   final String subtitle;
+  final Widget leading;
   final bool isSelected;
+  final Color tintColor;
   final VoidCallback onTap;
 
   @override
@@ -114,13 +161,19 @@ class _AuthorPickerListItem extends StatelessWidget {
     final tokens = DSTokens.of(context);
 
     return DSCard(
-      child: DSListItem(
-        title: title,
-        subtitle: subtitle,
-        trailing: isSelected
-            ? Icon(Icons.check, color: tokens.colors.accentA)
-            : null,
-        onTap: onTap,
+      contentPadding: EdgeInsets.zero,
+      child: Container(
+        decoration: BoxDecoration(color: tintColor.withAlpha(14)),
+        child: DSListItem(
+          variant: DSListItemVariant.compact,
+          leading: leading,
+          title: title,
+          subtitle: subtitle,
+          trailing: isSelected
+              ? Icon(Icons.check, color: tokens.colors.accentA)
+              : null,
+          onTap: onTap,
+        ),
       ),
     );
   }

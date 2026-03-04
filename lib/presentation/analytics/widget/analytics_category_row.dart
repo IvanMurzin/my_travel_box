@@ -4,6 +4,7 @@ import 'package:my_travel_box/core_ui/core_ui.dart';
 class AnalyticsCategoryRow extends StatelessWidget {
   const AnalyticsCategoryRow({
     super.key,
+    required this.categoryId,
     required this.title,
     required this.amountLabel,
     required this.percentLabel,
@@ -11,6 +12,7 @@ class AnalyticsCategoryRow extends StatelessWidget {
     required this.onTap,
   });
 
+  final int categoryId;
   final String title;
   final String amountLabel;
   final String percentLabel;
@@ -20,35 +22,77 @@ class AnalyticsCategoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
+    final accentColor = DSCategoryColorResolver.resolve(context, categoryId);
 
     return DSCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          DSListItem(
-            title: title,
-            trailing: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+      contentPadding: EdgeInsets.zero,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: tokens.radii.m,
+          onTap: onTap,
+          child: Container(
+            decoration: BoxDecoration(
+              color: accentColor.withAlpha(14),
+              borderRadius: tokens.radii.m,
+            ),
+            padding: EdgeInsets.all(tokens.spacing.m),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(amountLabel, style: tokens.typography.h2),
-                SizedBox(height: tokens.spacing.xs),
-                Text(percentLabel, style: tokens.typography.caption),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: tokens.spacing.x2l + tokens.spacing.s,
+                      height: tokens.spacing.x2l + tokens.spacing.s,
+                      decoration: BoxDecoration(
+                        color: accentColor.withAlpha(36),
+                        borderRadius: tokens.radii.s,
+                        border: Border.all(color: accentColor.withAlpha(84)),
+                      ),
+                      child: Icon(
+                        DSCategoryIconResolver.resolve(categoryId),
+                        color: accentColor,
+                        size: tokens.spacing.l + tokens.spacing.xs,
+                      ),
+                    ),
+                    SizedBox(width: tokens.spacing.s),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: tokens.typography.body,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    SizedBox(width: tokens.spacing.s),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(amountLabel, style: tokens.typography.button),
+                        SizedBox(height: tokens.spacing.xs),
+                        Text(percentLabel, style: tokens.typography.caption),
+                      ],
+                    ),
+                  ],
+                ),
+                SizedBox(height: tokens.spacing.s),
+                _AnalyticsProgressBar(percent: percent, color: accentColor),
               ],
             ),
-            onTap: onTap,
           ),
-          SizedBox(height: tokens.spacing.s),
-          _AnalyticsProgressBar(percent: percent),
-        ],
+        ),
       ),
     );
   }
 }
 
 class _AnalyticsProgressBar extends StatelessWidget {
-  const _AnalyticsProgressBar({required this.percent});
+  const _AnalyticsProgressBar({required this.percent, required this.color});
 
   final double percent;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +106,7 @@ class _AnalyticsProgressBar extends StatelessWidget {
         return Stack(
           children: [
             Container(
-              height: 8,
+              height: tokens.spacing.xs,
               decoration: BoxDecoration(
                 color: tokens.colors.surfaceAlt,
                 borderRadius: tokens.radii.l,
@@ -71,9 +115,9 @@ class _AnalyticsProgressBar extends StatelessWidget {
             ),
             Container(
               width: width,
-              height: 8,
+              height: tokens.spacing.xs,
               decoration: BoxDecoration(
-                gradient: tokens.gradients.primary,
+                color: color,
                 borderRadius: tokens.radii.l,
               ),
             ),

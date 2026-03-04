@@ -19,27 +19,47 @@ class TripHeader extends StatelessWidget {
         children: [
           Text('Потрачено', style: tokens.typography.caption),
           SizedBox(height: tokens.spacing.xs),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(trip.totalSpent.value, style: tokens.typography.display),
-              SizedBox(width: tokens.spacing.s),
-              Text(trip.totalCurrencyCode, style: tokens.typography.h2),
-            ],
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: DSMoneys.format(trip.totalSpent)),
+                TextSpan(
+                  text: ' ${trip.totalCurrencyCode}',
+                  style: tokens.typography.display.copyWith(
+                    color: tokens.colors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+            style: tokens.typography.display,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           SizedBox(height: tokens.spacing.s),
-          Text(_datesLabel, style: tokens.typography.bodyMuted),
+          Row(
+            children: [
+              Icon(
+                Icons.event_outlined,
+                size: tokens.spacing.l,
+                color: tokens.colors.textSecondary,
+              ),
+              SizedBox(width: tokens.spacing.xs),
+              Expanded(
+                child: Text(_datesLabel(), style: tokens.typography.bodyMuted),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  String get _datesLabel {
+  String _datesLabel() {
     if (trip.startsAt == null && trip.endsAt == null) {
       return 'Даты не заданы';
     }
 
-    final formatter = DateFormat('dd MMM yyyy');
+    final formatter = DateFormat('dd.MM.yyyy');
     final start = trip.startsAt == null
         ? '...'
         : formatter.format(trip.startsAt!);

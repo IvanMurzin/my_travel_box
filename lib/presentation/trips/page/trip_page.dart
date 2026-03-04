@@ -12,7 +12,7 @@ import 'package:my_travel_box/presentation/auth/bloc/auth_state.dart';
 import 'package:my_travel_box/presentation/meta/bloc/meta_cubit.dart';
 import 'package:my_travel_box/presentation/transactions/bloc/tx_list_cubit.dart';
 import 'package:my_travel_box/presentation/transactions/bloc/tx_list_state.dart';
-import 'package:my_travel_box/presentation/transactions/widget/add_tx_sheet.dart';
+import 'package:my_travel_box/presentation/transactions/page/create_tx_page.dart';
 import 'package:my_travel_box/presentation/transactions/widget/tx_list_tab.dart';
 import 'package:my_travel_box/presentation/trips/bloc/trip_cubit.dart';
 import 'package:my_travel_box/presentation/trips/bloc/trip_state.dart';
@@ -155,34 +155,49 @@ class _TripView extends StatelessWidget {
               TripStatus.success =>
                 trip == null
                     ? const SizedBox.shrink()
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          TripHeader(trip: trip),
-                          SizedBox(height: tokens.spacing.l),
-                          TripTabs(
-                            currentIndex: state.tabIndex,
-                            onChanged: (value) {
-                              context.read<TripCubit>().setTabIndex(value);
-                            },
-                          ),
-                          SizedBox(height: tokens.spacing.m),
-                          Expanded(
-                            child: state.tabIndex == 0
-                                ? TxListTab(
-                                    tripId: trip.id,
-                                    members: state.members,
-                                    onAddTransaction: () {
-                                      _handleAddTransaction(
-                                        context,
-                                        trip,
-                                        state,
-                                      );
-                                    },
-                                  )
-                                : AnalyticsTab(tripId: trip.id),
-                          ),
-                        ],
+                    : RefreshIndicator(
+                        onRefresh: () {
+                          return _handleRefresh(
+                            context,
+                            trip.id,
+                            state.tabIndex,
+                          );
+                        },
+                        notificationPredicate: _shouldHandleRefreshNotification,
+                        child: NestedScrollView(
+                          headerSliverBuilder: (context, innerBoxIsScrolled) {
+                            return [
+                              SliverToBoxAdapter(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    TripHeader(trip: trip),
+                                    SizedBox(height: tokens.spacing.m),
+                                    TripTabs(
+                                      currentIndex: state.tabIndex,
+                                      onChanged: (value) {
+                                        context.read<TripCubit>().setTabIndex(
+                                          value,
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ];
+                          },
+                          body: state.tabIndex == 0
+                              ? TxListTab(
+                                  tripId: trip.id,
+                                  tripCurrencyCode: trip.baseCurrencyCode,
+                                  members: state.members,
+                                  onAddTransaction: () {
+                                    _handleAddTransaction(context, trip, state);
+                                  },
+                                )
+                              : AnalyticsTab(tripId: trip.id),
+                        ),
                       ),
             },
           );
@@ -212,7 +227,7 @@ class _TripView extends StatelessWidget {
       _ => null,
     };
 
-    final input = await AddTxSheet.show(
+    final input = await CreateTxPage.show(
       context,
       tripId: trip.id,
       defaultCurrencyCode: trip.baseCurrencyCode,
@@ -237,5 +252,32 @@ class _TripView extends StatelessWidget {
     }
 
     DSSnackbar.show(context, message: 'Транзакция добавлена');
+  }
+
+  Future<void> _handleRefresh(
+    BuildContext context,
+    String tripId,
+    int tabIndex,
+  ) async {
+    final tripCubit = context.read<TripCubit>();
+    final txCubit = context.read<TxListCubit>();
+    final analyticsCubit = context.read<AnalyticsCubit>();
+    await tripCubit.refresh();
+    if (tabIndex == 0) {
+      await txCubit.reload();
+      return;
+    }
+    await analyticsCubit.reload();
+    await tripCubit.loadMembers(tripId);
+  }
+
+  bool _shouldHandleRefreshNotification(ScrollNotification notification) {
+    if (notification.depth == 0) {
+      return false;
+    }
+    if (notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+    return notification.metrics.extentBefore <= 0.5;
   }
 }

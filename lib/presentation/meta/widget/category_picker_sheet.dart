@@ -20,10 +20,15 @@ class CategoryPickerSheet extends StatefulWidget {
     return showModalBottomSheet<CategoryEntity>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
       builder: (_) {
-        return CategoryPickerSheet(
-          categories: categories,
-          selectedCategoryId: selectedCategoryId,
+        return FractionallySizedBox(
+          heightFactor: 0.94,
+          child: CategoryPickerSheet(
+            categories: categories,
+            selectedCategoryId: selectedCategoryId,
+          ),
         );
       },
     );
@@ -51,10 +56,17 @@ class _CategoryPickerSheetState extends State<CategoryPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = DSTokens.of(context);
     final items = _buildFilteredCategories(widget.categories, _query);
 
     return DSBottomSheet(
       title: 'Категория',
+      padding: EdgeInsets.fromLTRB(
+        tokens.spacing.m,
+        tokens.spacing.s,
+        tokens.spacing.m,
+        tokens.spacing.m,
+      ),
       search: DSTextField(
         controller: _searchController,
         hintText: 'Поиск категории',
@@ -66,7 +78,7 @@ class _CategoryPickerSheetState extends State<CategoryPickerSheet> {
         },
       ),
       child: SizedBox(
-        height: 360,
+        height: MediaQuery.sizeOf(context).height * 0.66,
         child: _CategoryPickerList(
           categories: items,
           selectedCategoryId: widget.selectedCategoryId,
@@ -128,22 +140,39 @@ class _CategoryPickerList extends StatelessWidget {
     }
 
     return ListView.separated(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.paddingOf(context).bottom + tokens.spacing.x2l,
+      ),
       itemCount: categories.length,
       separatorBuilder: (context, index) => SizedBox(height: tokens.spacing.s),
       itemBuilder: (context, index) {
         final item = categories[index];
         final selected = selectedCategoryId == item.id;
+        final badgeColor = DSCategoryColorResolver.resolve(context, item.id);
 
         return DSCard(
-          child: DSListItem(
-            title: item.title,
-            subtitle: 'Порядок: ${item.sortOrder}',
-            trailing: selected
-                ? Icon(Icons.check, color: tokens.colors.accentA)
-                : null,
-            onTap: () {
-              Navigator.of(context).pop(item);
-            },
+          contentPadding: EdgeInsets.zero,
+          child: Container(
+            decoration: BoxDecoration(color: badgeColor.withAlpha(16)),
+            child: DSListItem(
+              variant: DSListItemVariant.compact,
+              leading: CircleAvatar(
+                radius: tokens.spacing.xl,
+                backgroundColor: badgeColor.withAlpha(44),
+                child: Icon(
+                  DSCategoryIconResolver.resolve(item.id),
+                  color: badgeColor,
+                  size: tokens.spacing.xl,
+                ),
+              ),
+              title: item.title,
+              trailing: selected
+                  ? Icon(Icons.check, color: tokens.colors.accentA)
+                  : null,
+              onTap: () {
+                Navigator.of(context).pop(item);
+              },
+            ),
           ),
         );
       },

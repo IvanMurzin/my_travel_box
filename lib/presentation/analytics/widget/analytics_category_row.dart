@@ -60,7 +60,7 @@ class AnalyticsCategoryRow extends StatelessWidget {
                     SizedBox(width: tokens.spacing.s),
                     Expanded(
                       child: Text(
-                        title,
+                        DSLocalizer.tr(context, title),
                         style: tokens.typography.body,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,

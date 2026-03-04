@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/ds_tokens.dart';
+import '../utils/ds_localizer.dart';
 
 class DSTabBar extends StatelessWidget {
   const DSTabBar({
@@ -66,7 +67,7 @@ class DSTabBar extends StatelessWidget {
                               ? tokens.colors.textPrimary
                               : tokens.colors.textTertiary,
                         ),
-                        child: Text(tabs[index]),
+                        child: Text(DSLocalizer.tr(context, tabs[index])),
                       ),
                     ),
                   ),

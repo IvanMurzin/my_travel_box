@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../tokens/ds_tokens.dart';
+import '../utils/ds_localizer.dart';
 
 class DSAppBar extends StatelessWidget implements PreferredSizeWidget {
   const DSAppBar({
@@ -20,6 +21,7 @@ class DSAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
+    final localizedTitle = DSLocalizer.tr(context, title);
     final appBarBackground = backgroundColor ?? tokens.colors.bgBase;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -36,7 +38,7 @@ class DSAppBar extends StatelessWidget implements PreferredSizeWidget {
         statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
       ),
       centerTitle: centerTitle,
-      title: Text(title, style: tokens.typography.h1),
+      title: Text(localizedTitle, style: tokens.typography.h1),
       actions: actions,
     );
   }

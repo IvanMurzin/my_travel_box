@@ -160,7 +160,10 @@ class ProfilePage extends StatelessWidget {
                                     ),
                                   ),
                                   SizedBox(height: tokens.spacing.m),
-                                  Text('Настройки', style: sectionTitleStyle),
+                                  Text(
+                                    DSLocalizer.tr(context, 'Настройки'),
+                                    style: sectionTitleStyle,
+                                  ),
                                   SizedBox(height: tokens.spacing.m),
                                   DSCard(
                                     contentPadding: EdgeInsets.symmetric(
@@ -181,7 +184,10 @@ class ProfilePage extends StatelessWidget {
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Text(
-                                                _themeLabel(state.themeMode),
+                                                DSLocalizer.tr(
+                                                  context,
+                                                  _themeLabel(state.themeMode),
+                                                ),
                                                 style: tokens.typography.body,
                                               ),
                                               SizedBox(width: tokens.spacing.s),
@@ -224,7 +230,12 @@ class ProfilePage extends StatelessWidget {
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Text(
-                                                _localeLabel(state.localeCode),
+                                                DSLocalizer.tr(
+                                                  context,
+                                                  _localeLabel(
+                                                    state.localeCode,
+                                                  ),
+                                                ),
                                                 style: tokens.typography.body,
                                               ),
                                               SizedBox(width: tokens.spacing.s),
@@ -249,7 +260,10 @@ class ProfilePage extends StatelessWidget {
                                     ),
                                   ),
                                   SizedBox(height: tokens.spacing.m),
-                                  Text('Путешествие', style: sectionTitleStyle),
+                                  Text(
+                                    DSLocalizer.tr(context, 'Путешествие'),
+                                    style: sectionTitleStyle,
+                                  ),
                                   SizedBox(height: tokens.spacing.m),
                                   DSCard(
                                     child: Column(

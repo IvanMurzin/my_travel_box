@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/ds_tokens.dart';
+import '../utils/ds_localizer.dart';
 
 enum DSSnackbarTone { info, success, warning, error }
 
@@ -11,6 +12,7 @@ abstract final class DSSnackbar {
     DSSnackbarTone tone = DSSnackbarTone.info,
   }) {
     final tokens = DSTokens.of(context);
+    final localizedMessage = DSLocalizer.tr(context, message);
 
     final iconData = switch (tone) {
       DSSnackbarTone.info => Icons.notifications_rounded,
@@ -38,7 +40,9 @@ abstract final class DSSnackbar {
           children: [
             Icon(iconData, color: iconColor),
             SizedBox(width: tokens.spacing.s),
-            Expanded(child: Text(message, style: tokens.typography.body)),
+            Expanded(
+              child: Text(localizedMessage, style: tokens.typography.body),
+            ),
           ],
         ),
       ),

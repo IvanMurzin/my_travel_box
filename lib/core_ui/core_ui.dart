@@ -29,4 +29,5 @@ export 'components/ds_tab_bar.dart';
 export 'components/ds_text_field.dart';
 export 'preview/ds_preview_page.dart';
 export 'utils/ds_category_resolver.dart';
+export 'utils/ds_localizer.dart';
 export 'utils/ds_moneys.dart';

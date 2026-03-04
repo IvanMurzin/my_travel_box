@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/ds_tokens.dart';
+import '../utils/ds_localizer.dart';
 import 'ds_button.dart';
 
 class DSEmptyState extends StatelessWidget {
@@ -26,6 +27,11 @@ class DSEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
+    final localizedTitle = DSLocalizer.tr(context, title);
+    final localizedDescription = DSLocalizer.tr(context, description);
+    final localizedSecondary = secondaryButtonLabel == null
+        ? null
+        : DSLocalizer.tr(context, secondaryButtonLabel!);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -42,10 +48,14 @@ class DSEmptyState extends StatelessWidget {
           child: Icon(icon, size: 30, color: tokens.colors.textSecondary),
         ),
         SizedBox(height: tokens.spacing.l),
-        Text(title, style: tokens.typography.h2, textAlign: TextAlign.center),
+        Text(
+          localizedTitle,
+          style: tokens.typography.h2,
+          textAlign: TextAlign.center,
+        ),
         SizedBox(height: tokens.spacing.s),
         Text(
-          description,
+          localizedDescription,
           style: tokens.typography.bodyMuted,
           textAlign: TextAlign.center,
         ),
@@ -54,7 +64,7 @@ class DSEmptyState extends StatelessWidget {
         if (secondaryButtonLabel != null && onSecondaryPressed != null) ...[
           SizedBox(height: tokens.spacing.s),
           DSButton(
-            label: secondaryButtonLabel!,
+            label: localizedSecondary!,
             variant: DSButtonVariant.secondary,
             onPressed: onSecondaryPressed,
           ),

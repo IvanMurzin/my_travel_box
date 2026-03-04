@@ -135,7 +135,10 @@ class _TripInviteView extends StatelessWidget {
                               ),
                             ),
                             SizedBox(height: tokens.spacing.l),
-                            Text('Участники', style: tokens.typography.h2),
+                            Text(
+                              DSLocalizer.tr(context, 'Участники'),
+                              style: tokens.typography.h2,
+                            ),
                             SizedBox(height: tokens.spacing.s),
                             _TripMembersList(
                               state: state,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/ds_tokens.dart';
+import '../utils/ds_localizer.dart';
 
 enum DSTextFieldVariant { standard, search }
 
@@ -39,6 +40,12 @@ class DSTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
+    final localizedHint = hintText == null
+        ? null
+        : DSLocalizer.tr(context, hintText!);
+    final localizedError = errorText == null
+        ? null
+        : DSLocalizer.tr(context, errorText!);
 
     return TextField(
       controller: controller,
@@ -53,8 +60,8 @@ class DSTextField extends StatelessWidget {
       onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       style: tokens.typography.body.copyWith(color: tokens.colors.textPrimary),
       decoration: InputDecoration(
-        hintText: hintText,
-        errorText: errorText,
+        hintText: localizedHint,
+        errorText: localizedError,
         hintStyle: tokens.typography.body.copyWith(
           color: tokens.colors.textTertiary,
         ),

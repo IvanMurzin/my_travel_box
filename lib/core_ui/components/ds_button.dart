@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/ds_tokens.dart';
+import '../utils/ds_localizer.dart';
 import 'ds_loading.dart';
 
 enum DSButtonVariant {
@@ -34,6 +35,7 @@ class DSButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
+    final localizedLabel = DSLocalizer.tr(context, label);
     final enabled = onPressed != null && !isLoading;
 
     final decoration = switch (variant) {
@@ -76,7 +78,7 @@ class DSButton extends StatelessWidget {
     };
 
     final labelWidget = Text(
-      label,
+      localizedLabel,
       style: tokens.typography.button.copyWith(color: textColor),
     );
 

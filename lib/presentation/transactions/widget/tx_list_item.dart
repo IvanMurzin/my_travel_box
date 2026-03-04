@@ -165,7 +165,10 @@ class _CategoryBadge extends StatelessWidget {
         children: [
           Icon(icon, size: tokens.spacing.l, color: color),
           SizedBox(width: tokens.spacing.xs),
-          Text(text, style: tokens.typography.caption.copyWith(color: color)),
+          Text(
+            DSLocalizer.tr(context, text),
+            style: tokens.typography.caption.copyWith(color: color),
+          ),
         ],
       ),
     );
@@ -191,7 +194,10 @@ class _AuthorBadge extends StatelessWidget {
         borderRadius: tokens.radii.s,
         border: Border.all(color: tokens.colors.borderSubtle),
       ),
-      child: Text(text, style: tokens.typography.caption),
+      child: Text(
+        DSLocalizer.tr(context, text),
+        style: tokens.typography.caption,
+      ),
     );
   }
 }

@@ -17,7 +17,10 @@ class TripHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Потрачено', style: tokens.typography.caption),
+          Text(
+            DSLocalizer.tr(context, 'Потрачено'),
+            style: tokens.typography.caption,
+          ),
           SizedBox(height: tokens.spacing.xs),
           Text.rich(
             TextSpan(
@@ -45,7 +48,10 @@ class TripHeader extends StatelessWidget {
               ),
               SizedBox(width: tokens.spacing.xs),
               Expanded(
-                child: Text(_datesLabel(), style: tokens.typography.bodyMuted),
+                child: Text(
+                  DSLocalizer.tr(context, _datesLabel()),
+                  style: tokens.typography.bodyMuted,
+                ),
               ),
             ],
           ),

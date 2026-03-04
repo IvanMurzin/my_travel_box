@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/ds_tokens.dart';
+import '../utils/ds_localizer.dart';
 
 class DSBottomNavItem {
   const DSBottomNavItem({
@@ -109,7 +110,9 @@ class DSBottomNav extends StatelessWidget {
                                           ? FontWeight.w600
                                           : FontWeight.w400,
                                     ),
-                                    child: Text(item.label),
+                                    child: Text(
+                                      DSLocalizer.tr(context, item.label),
+                                    ),
                                   ),
                                 ],
                               ),

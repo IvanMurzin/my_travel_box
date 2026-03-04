@@ -205,7 +205,7 @@ class _AnalyticsSummaryList extends StatelessWidget {
               ),
             ),
             SizedBox(height: tokens.spacing.l),
-            Text('Типы', style: tokens.typography.h2),
+            Text(DSLocalizer.tr(context, 'Типы'), style: tokens.typography.h2),
             SizedBox(height: tokens.spacing.m),
             for (final item in summary.items) ...[
               AnalyticsCategoryRow(

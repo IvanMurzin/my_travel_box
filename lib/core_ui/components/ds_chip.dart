@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/ds_tokens.dart';
+import '../utils/ds_localizer.dart';
 
 class DSChip extends StatelessWidget {
   const DSChip({
@@ -17,6 +18,7 @@ class DSChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
+    final localizedLabel = DSLocalizer.tr(context, label);
 
     return Material(
       color: Colors.transparent,
@@ -35,7 +37,7 @@ class DSChip extends StatelessWidget {
             boxShadow: selected ? tokens.effects.chipGlow : const [],
           ),
           child: Text(
-            label,
+            localizedLabel,
             style: tokens.typography.caption.copyWith(
               color: selected
                   ? tokens.colors.textPrimary

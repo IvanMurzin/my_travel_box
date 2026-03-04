@@ -26,13 +26,13 @@ class AuthBrandHeader extends StatelessWidget {
         ),
         SizedBox(height: tokens.spacing.m),
         Text(
-          'Travel Spend',
+          DSLocalizer.tr(context, 'Travel Spend'),
           style: tokens.typography.h1,
           textAlign: TextAlign.center,
         ),
         SizedBox(height: tokens.spacing.xs),
         Text(
-          'Учет расходов в путешествиях',
+          DSLocalizer.tr(context, 'Учет расходов в путешествиях'),
           style: tokens.typography.bodyMuted,
           textAlign: TextAlign.center,
         ),

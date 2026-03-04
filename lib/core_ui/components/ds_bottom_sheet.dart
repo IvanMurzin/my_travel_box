@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/ds_tokens.dart';
+import '../utils/ds_localizer.dart';
 
 class DSBottomSheet extends StatelessWidget {
   const DSBottomSheet({
@@ -57,7 +58,10 @@ class DSBottomSheet extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: tokens.spacing.l),
-                  Text(title, style: tokens.typography.h2),
+                  Text(
+                    DSLocalizer.tr(context, title),
+                    style: tokens.typography.h2,
+                  ),
                   if (search != null) ...[
                     SizedBox(height: tokens.spacing.l),
                     search!,

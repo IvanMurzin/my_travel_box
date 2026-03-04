@@ -112,7 +112,10 @@ class _LoginPageState extends State<LoginPage> {
                       SizedBox(height: tokens.spacing.l),
                       const AuthBrandHeader(),
                       SizedBox(height: tokens.spacing.x2l),
-                      Text('Вход', style: tokens.typography.h1),
+                      Text(
+                        DSLocalizer.tr(context, 'Вход'),
+                        style: tokens.typography.h1,
+                      ),
                       SizedBox(height: tokens.spacing.l),
                       DSTextField(
                         controller: _emailController,
@@ -163,7 +166,10 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       SizedBox(height: tokens.spacing.l),
                       Center(
-                        child: Text('Или', style: tokens.typography.caption),
+                        child: Text(
+                          DSLocalizer.tr(context, 'Или'),
+                          style: tokens.typography.caption,
+                        ),
                       ),
                       SizedBox(height: tokens.spacing.l),
                       DSButton(

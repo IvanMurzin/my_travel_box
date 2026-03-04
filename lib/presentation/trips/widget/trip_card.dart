@@ -66,7 +66,7 @@ class TripCard extends StatelessWidget {
                           ),
                           SizedBox(height: tokens.spacing.xs),
                           Text(
-                            _subtitle(context),
+                            DSLocalizer.tr(context, _subtitle(context)),
                             style: tokens.typography.caption,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -116,7 +116,7 @@ class TripCard extends StatelessWidget {
                           border: Border.all(color: accentColor.withAlpha(100)),
                         ),
                         child: Text(
-                          'Текущее',
+                          DSLocalizer.tr(context, 'Текущее'),
                           style: tokens.typography.caption.copyWith(
                             color: accentColor,
                           ),
@@ -193,7 +193,10 @@ class _TripInfoBadge extends StatelessWidget {
         children: [
           Icon(icon, size: tokens.spacing.l, color: color),
           SizedBox(width: tokens.spacing.xs),
-          Text(label, style: tokens.typography.caption.copyWith(color: color)),
+          Text(
+            DSLocalizer.tr(context, label),
+            style: tokens.typography.caption.copyWith(color: color),
+          ),
         ],
       ),
     );

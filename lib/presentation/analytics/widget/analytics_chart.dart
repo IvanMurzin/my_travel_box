@@ -41,7 +41,10 @@ class AnalyticsChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Итого', style: tokens.typography.caption),
+          Text(
+            DSLocalizer.tr(context, 'Итого'),
+            style: tokens.typography.caption,
+          ),
           SizedBox(height: tokens.spacing.xs),
           Text(centerLabel, style: tokens.typography.h2),
           SizedBox(height: tokens.spacing.s),
@@ -100,7 +103,7 @@ class _ChartLegendItem extends StatelessWidget {
           Icon(icon, size: tokens.spacing.l, color: color),
           SizedBox(width: tokens.spacing.xs),
           Text(
-            label,
+            DSLocalizer.tr(context, label),
             style: tokens.typography.caption,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

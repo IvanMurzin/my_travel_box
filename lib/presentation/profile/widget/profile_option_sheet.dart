@@ -106,13 +106,16 @@ class ProfileOptionSheet extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              options[index].label,
+                              DSLocalizer.tr(context, options[index].label),
                               style: tokens.typography.h2,
                             ),
                             if (options[index].subtitle != null) ...[
                               SizedBox(height: tokens.spacing.xs),
                               Text(
-                                options[index].subtitle!,
+                                DSLocalizer.tr(
+                                  context,
+                                  options[index].subtitle!,
+                                ),
                                 style: tokens.typography.caption,
                               ),
                             ],

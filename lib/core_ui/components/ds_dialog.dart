@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/ds_tokens.dart';
+import '../utils/ds_localizer.dart';
 import 'ds_button.dart';
 
 class DSDialog extends StatelessWidget {
@@ -52,6 +53,10 @@ class DSDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
+    final localizedTitle = DSLocalizer.tr(context, title);
+    final localizedDescription = DSLocalizer.tr(context, description);
+    final localizedConfirm = DSLocalizer.tr(context, confirmText);
+    final localizedCancel = DSLocalizer.tr(context, cancelText);
 
     return AlertDialog(
       backgroundColor: tokens.colors.bgElevated,
@@ -74,14 +79,14 @@ class DSDialog extends StatelessWidget {
         tokens.spacing.xl,
         tokens.spacing.xl,
       ),
-      title: Text(title, style: tokens.typography.h2),
-      content: Text(description, style: tokens.typography.bodyMuted),
+      title: Text(localizedTitle, style: tokens.typography.h2),
+      content: Text(localizedDescription, style: tokens.typography.bodyMuted),
       actions: [
         Row(
           children: [
             Expanded(
               child: DSButton(
-                label: cancelText,
+                label: localizedCancel,
                 variant: DSButtonVariant.secondary,
                 onPressed: () {
                   Navigator.of(context).pop();
@@ -92,7 +97,7 @@ class DSDialog extends StatelessWidget {
             SizedBox(width: tokens.spacing.s),
             Expanded(
               child: DSButton(
-                label: confirmText,
+                label: localizedConfirm,
                 variant: destructive
                     ? DSButtonVariant.destructive
                     : DSButtonVariant.primary,

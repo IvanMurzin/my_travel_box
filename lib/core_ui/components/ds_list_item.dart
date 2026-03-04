@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/ds_tokens.dart';
+import '../utils/ds_localizer.dart';
 
 enum DSListItemVariant { regular, compact }
 
@@ -27,6 +28,10 @@ class DSListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
+    final localizedTitle = DSLocalizer.tr(context, title);
+    final localizedSubtitle = subtitle == null
+        ? null
+        : DSLocalizer.tr(context, subtitle!);
     final resolvedVariant = compact == true
         ? DSListItemVariant.compact
         : variant;
@@ -66,15 +71,15 @@ class DSListItem extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        localizedTitle,
                         style: titleStyle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      if (subtitle != null) ...[
+                      if (localizedSubtitle != null) ...[
                         SizedBox(height: tokens.spacing.xs),
                         Text(
-                          subtitle!,
+                          localizedSubtitle,
                           style: subtitleStyle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

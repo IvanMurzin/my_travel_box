@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/ds_tokens.dart';
+import '../utils/ds_localizer.dart';
 
 class DSSelectField extends StatelessWidget {
   const DSSelectField({
@@ -19,6 +20,13 @@ class DSSelectField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = DSTokens.of(context);
+    final localizedLabel = label == null
+        ? null
+        : DSLocalizer.tr(context, label!);
+    final localizedHint = DSLocalizer.tr(context, hintText);
+    final localizedValue = value == null
+        ? null
+        : DSLocalizer.tr(context, value!);
 
     final field = Material(
       color: Colors.transparent,
@@ -39,8 +47,8 @@ class DSSelectField extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  value ?? hintText,
-                  style: (value == null)
+                  localizedValue ?? localizedHint,
+                  style: (localizedValue == null)
                       ? tokens.typography.body.copyWith(
                           color: tokens.colors.textTertiary,
                         )
@@ -64,7 +72,7 @@ class DSSelectField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label!, style: tokens.typography.caption),
+        Text(localizedLabel!, style: tokens.typography.caption),
         SizedBox(height: tokens.spacing.s),
         field,
       ],
